@@ -8,7 +8,7 @@ import Tables from "./components/table"
 import Logos from "./components/logos"
 
 function App() {
-  const { trackedSPPO, selectedLinhas } = useContext(MovingMarkerContext)
+  const { visibleSPPO } = useContext(MovingMarkerContext)
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const toggleDropdown = () => {
@@ -65,16 +65,11 @@ function App() {
         />
         <div id="map"></div>
       <LayerGroup>
-          {trackedSPPO
-            ? trackedSPPO
-              .filter(e => !selectedLinhas?.length || selectedLinhas?.some(selected => selected.value === e.linha))
-              .map(e => (
-                <div key={e.ordem}>
-                  <BusMarkerSPPO key={e.ordem} id={e.ordem} data={e} />
-                </div>
-              ))
-            : <></>
-          }
+          {visibleSPPO.map(e => (
+            <div key={e.ordem}>
+              <BusMarkerSPPO key={e.ordem} id={e.ordem} data={e} />
+            </div>
+          ))}
       </LayerGroup>
       
         <ComponentResize />

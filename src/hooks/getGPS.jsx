@@ -1,8 +1,8 @@
 /* eslint-disable react/prop-types */
 import { createContext, useEffect, useState } from 'react';
+import { expirePositions, mergePositions } from './positions';
 
 export const GPSContext = createContext();
-const MAX_AGE_MS = 5 * 60 * 1000;
 
 export function GPSProvider({ children }) {
   const [realtimeSPPO, setRealtimeSPPO] = useState([]);
@@ -26,7 +26,7 @@ export function GPSProvider({ children }) {
           throw new Error('Invalid GPS response');
         }
         if (!stopped) {
-          setRealtimeSPPO(data.veiculos.filter(item => item.datahora >= Date.now() - MAX_AGE_MS));
+          setRealtimeSPPO(items => mergePositions(items, data.veiculos, Date.now()));
           setLastUpdated(data.consultadoEm);
           setFleetStatus(data.cadastroFrota?.status ?? 'not_configured');
           setFleetTotal(data.cadastroFrota?.totalVeiculos ?? null);
@@ -42,7 +42,7 @@ export function GPSProvider({ children }) {
     update();
     // Uma posição antiga não pode continuar aparecendo como atual durante falhas.
     const expiryTimer = setInterval(() => {
-      setRealtimeSPPO(items => items.filter(item => item.datahora >= Date.now() - MAX_AGE_MS));
+      setRealtimeSPPO(items => expirePositions(items, Date.now()));
     }, 10000);
     return () => {
       stopped = true;

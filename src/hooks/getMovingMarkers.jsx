@@ -18,8 +18,14 @@ export function MovingMarkerProvider({ children }) {
       && longitude >= -43.87 && longitude <= -43.0
       && turf.booleanPointInPolygon(turf.point([longitude, latitude]), rio);
   }), [realtimeSPPO]);
+  // Mesmo critério para os marcadores e para a contagem "No mapa".
+  const visibleSPPO = useMemo(() => {
+    if (!selectedLinhas?.length) return trackedSPPO;
+    const linhas = new Set(selectedLinhas.map(selected => selected.value));
+    return trackedSPPO.filter(item => linhas.has(item.linha));
+  }, [trackedSPPO, selectedLinhas]);
   return (
-    <MovingMarkerContext.Provider value={{ trackedSPPO, selectedLinhas, setSelectedLinhas }}>
+    <MovingMarkerContext.Provider value={{ trackedSPPO, visibleSPPO, selectedLinhas, setSelectedLinhas }}>
       {children}
     </MovingMarkerContext.Provider>
   );

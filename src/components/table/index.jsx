@@ -4,7 +4,7 @@ import { GPSContext } from "../../hooks/getGPS"
 import Select from 'react-select';
 
 function Tables() {
-    const {trackedSPPO, selectedLinhas, setSelectedLinhas} = useContext(MovingMarkerContext)
+    const {trackedSPPO, visibleSPPO, selectedLinhas, setSelectedLinhas} = useContext(MovingMarkerContext)
     const { fleetTotal } = useContext(GPSContext)
 
     function countLinhas(data) {
@@ -41,7 +41,10 @@ function Tables() {
             <tbody>
                 {fleetTotal !== null && <tr><td>Frota cadastrada: {fleetTotal}</td></tr>}
                 <tr>
-                      <td>No mapa (GPS até 5 min): {trackedSPPO.length}</td>
+                      <td>
+                          No mapa (GPS até 5 min): {visibleSPPO.length}
+                          {visibleSPPO.length !== trackedSPPO.length && ` de ${trackedSPPO.length}`}
+                      </td>
                 </tr>
             </tbody>
         </table >
