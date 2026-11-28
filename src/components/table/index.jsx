@@ -24,7 +24,7 @@ function extra(linha) {
 
 function OptionLabel({ value }) {
     const text = extra(value);
-    return <span className="linha-opcao"><LinePill linha={value} />{text}</span>;
+    return <span className="linha-opcao"><LinePill linha={value} decorative={Boolean(text)} />{text}</span>;
 }
 
 function Tables() {
