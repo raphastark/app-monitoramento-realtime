@@ -25,7 +25,7 @@ export default function BusMarkerSPPO({ id, data }) {
       rotationAngle={0}
       key={id}
     >
-      <Popup>
+      <Popup maxHeight={300} autoPanPaddingTopLeft={[20, 140]} autoPanPaddingBottomRight={[20, 130]}>
         <p>Veículo: <strong>{data.ordem}</strong></p>
         <p>Linha: <strong>{data.linha || 'Não informada'}</strong></p>
         <p>Velocidade: <strong>{data.velocidade === null ? 'Não informada' : `${data.velocidade} km/h`}</strong></p>

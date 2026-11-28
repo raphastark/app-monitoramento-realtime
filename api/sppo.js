@@ -22,7 +22,11 @@ export default async function handler(req, res) {
     return res.status(200).json({
       veiculos: enrichPositions(normalizePositions(positions, end), fleet),
       consultadoEm: new Date(end).toISOString(),
-      cadastroFrota: { status: fleet.status, dataReferencia: fleet.referenceDate },
+      cadastroFrota: {
+        status: fleet.status,
+        dataReferencia: fleet.referenceDate,
+        totalVeiculos: fleet.status === 'ready' ? fleet.vehicles.size : null,
+      },
     });
   } catch (error) {
     // Nunca retornar/logar corpo de erro da fornecedora, request ou credencial.

@@ -14,7 +14,7 @@ Novacap GPS monitoring dashboard, derived from the SMTR React/Vite/Leaflet app.
 
 `GPSProvider` polls `/api/sppo` → Vercel serverless handler → private GPSConecta/CCO Mobility API → normalized numeric coordinates, vehicle/service identifiers, speed and GPS timestamp → `MovingMarkerProvider` preserves the Rio geographic filter → Leaflet markers and line counts.
 
-The provider exposes `realtimeSPPO`, `lastUpdated`, `status`, and `fleetStatus`. The marker context exposes `trackedSPPO`, `selectedLinhas`, and `setSelectedLinhas`. Legacy BRT files remain unused by the interface.
+The provider exposes `realtimeSPPO`, `lastUpdated`, `status`, `fleetStatus`, and `fleetTotal`. The marker context exposes `trackedSPPO`, `selectedLinhas`, and `setSelectedLinhas`. Legacy BRT files remain unused by the interface. Keep total registered fleet distinct from vehicles currently on the map; Zirix redundancy is deferred and must not be queried in this version.
 
 ## Integration constraints
 

@@ -31,6 +31,8 @@ O proxy protege a credencial, mas não substitui o controle de acesso ao painel:
 
 O cadastro é fixo e deve ser atualizado somente quando a composição ou os dados da frota mudarem. Não há sincronização periódica com o Drive. Após substituir a variável, gere outro deployment. O campo `referenceDate` identifica a data do cadastro; não é um horário de GPS e não define se um veículo está operando.
 
+O painel separa **frota cadastrada** de **veículos no mapa**, que dependem de GPS válido com até cinco minutos e do recorte geográfico herdado, incluindo exclusão de áreas de garagem. Ausência no mapa não significa exclusão da frota nem prova de que o veículo esteja fora de operação. A integração com a fornecedora de redundância Zirix fica para uma etapa futura; nenhuma consulta a ela é feita nesta versão.
+
 Exemplo inteiramente fictício da estrutura:
 
 ```json

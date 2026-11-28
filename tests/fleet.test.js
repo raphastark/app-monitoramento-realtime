@@ -76,6 +76,7 @@ test('rota combina GPS e cadastro sem vazar outros campos e preserva GPS se cada
     assert.equal(response.code, 200);
     assert.equal(response.body.veiculos.length, 1);
     assert.equal(response.body.cadastroFrota.status, expectedStatus);
+    assert.equal(response.body.cadastroFrota.totalVeiculos, expectedStatus === 'ready' ? 1 : null);
     assert.ok(!JSON.stringify(response.body).includes('PRIVADO'));
     assert.equal(response.body.veiculos[0].cadastro?.padrao_emissao ?? null, expectedStatus === 'ready' ? 'Euro VI' : null);
   }
