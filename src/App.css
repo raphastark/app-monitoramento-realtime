@@ -10,7 +10,10 @@
                       
                       
 .leaflet-popup-content{
-                      line-height: .3 !important;
+  line-height: 1.4 !important;
+}
+.leaflet-container .leaflet-popup-content p{
+  margin: .5rem 0;
 }
 .search{
   z-index: 11111;
