@@ -1,14 +1,30 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useState } from 'react';
-import { Popup } from 'react-leaflet';
+import { Popup, Tooltip } from 'react-leaflet';
 import { LeafletTrackingMarker } from 'react-leaflet-tracking-marker';
 import L from 'leaflet';
-import marker from '../assets/markerSPPO.svg';
+import { lineDescription, lineStyle, pillHtml, pillWidth } from './lines';
 
-const icon = new L.Icon({ iconUrl: marker, iconSize: [14, 14] });
 const timeFormat = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'medium',
 });
+
+// Um ícone por aparência: reaproveitar evita recriar o DOM do marcador a cada consulta.
+const icons = new Map();
+function pillIcon(style) {
+  const html = pillHtml(style);
+  let icon = icons.get(html);
+  if (!icon) {
+    const width = pillWidth(style.label);
+    icon = L.divIcon({
+      className: 'nv-pilula-icone', html,
+      iconSize: [width, 16], iconAnchor: [width / 2, 8],
+      popupAnchor: [0, -8], tooltipAnchor: [0, -8],
+    });
+    icons.set(html, icon);
+  }
+  return icon;
+}
 
 export default function BusMarkerSPPO({ id, data }) {
   const { latitude, longitude } = data;
@@ -16,15 +32,17 @@ export default function BusMarkerSPPO({ id, data }) {
   useEffect(() => {
     setPreviousPosition([latitude, longitude]);
   }, [latitude, longitude]);
+  const style = lineStyle(data.linha);
   return (
     <LeafletTrackingMarker
-      icon={icon}
+      icon={pillIcon(style)}
       position={[latitude, longitude]}
       previousPosition={previousPosition}
       duration={1}
       rotationAngle={0}
       key={id}
     >
+      <Tooltip direction="top">{data.ordem} · {lineDescription(style)}</Tooltip>
       <Popup maxHeight={300} autoPanPaddingTopLeft={[20, 140]} autoPanPaddingBottomRight={[20, 130]}>
         <p>Veículo: <strong>{data.ordem}</strong></p>
         <p>Linha: <strong>{data.linha || 'Não informada'}</strong></p>
