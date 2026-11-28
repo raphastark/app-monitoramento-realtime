@@ -14,11 +14,13 @@ Novacap GPS monitoring dashboard, derived from the SMTR React/Vite/Leaflet app.
 
 `GPSProvider` polls `/api/sppo` → Vercel serverless handler → private GPSConecta/CCO Mobility API → normalized numeric coordinates, vehicle/service identifiers, speed and GPS timestamp → `MovingMarkerProvider` preserves the Rio geographic filter → Leaflet markers and line counts.
 
-The provider exposes `realtimeSPPO`, `lastUpdated`, and `status`. The marker context exposes `trackedSPPO`, `selectedLinhas`, and `setSelectedLinhas`. Legacy BRT files remain unused by the interface.
+The provider exposes `realtimeSPPO`, `lastUpdated`, `status`, and `fleetStatus`. The marker context exposes `trackedSPPO`, `selectedLinhas`, and `setSelectedLinhas`. Legacy BRT files remain unused by the interface.
 
 ## Integration constraints
 
 - `NOVACAP_GPS_TOKEN` is server-only, never `VITE_`-prefixed, logged, or committed.
+- `NOVACAP_FLEET_JSON` is a private fixed fleet snapshot in Vercel, updated only when fleet composition/details change. Do not add periodic Drive synchronization. Never commit real rows or put the full catalog into frontend assets.
+- `server/fleet.js` joins exact vehicle IDs and returns only allowed descriptive fields for current positions. Missing/invalid catalog must not stop GPS. All chassis are Euro VI per the owner's correction; preserve the chassis model while correcting Euro V labels. Do not edit the source spreadsheet.
 - Source endpoint and company 421 are fixed server-side. Query bounds are the last five minutes in UTC; the upstream selects by send time, but deduplication/freshness use GPS time.
 - Keep explicit null checks for numeric values. Null speed differs from zero; missing service must remain visible as unknown.
 - Preserve newest GPS position per vehicle, including when older positions arrive later or intervals overlap.

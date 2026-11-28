@@ -30,6 +30,16 @@ export default function BusMarkerSPPO({ id, data }) {
         <p>Linha: <strong>{data.linha || 'Não informada'}</strong></p>
         <p>Velocidade: <strong>{data.velocidade === null ? 'Não informada' : `${data.velocidade} km/h`}</strong></p>
         <p>Horário do GPS (Brasília): <strong>{timeFormat.format(data.datahora)}</strong></p>
+        {data.cadastro ? (
+          <>
+            <p>Chassi: <strong>{data.cadastro.nome_chassi || 'Não informado'}</strong></p>
+            <p>Ano de fabricação: <strong>{data.cadastro.ano_fabricacao || 'Não informado'}</strong></p>
+            <p>Carroceria: <strong>{data.cadastro.carroceria || 'Não informada'}</strong></p>
+            <p>Tipo de veículo: <strong>{data.cadastro.tipo_veiculo || 'Não informado'}</strong></p>
+            {data.cadastro.padrao_emissao && <p>Emissões: <strong>{data.cadastro.padrao_emissao}</strong></p>}
+            <p>Cadastro de {data.cadastro.data_referencia.split('-').reverse().join('/')}</p>
+          </>
+        ) : <p>Cadastro do veículo indisponível.</p>}
       </Popup>
     </LeafletTrackingMarker>
   );

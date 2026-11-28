@@ -23,7 +23,34 @@ O proxy protege a credencial, mas não substitui o controle de acesso ao painel:
 - A credencial já restringe a consulta à Novacap. Não se aplica mais o filtro por prefixos `B51`/`C51`, que poderia ocultar identificadores válidos. O recorte geográfico do Rio existente no painel foi preservado.
 - A API tem timeout total de 15 segundos. Em HTTP 413, o servidor divide o intervalo, com limite mínimo de divisão, sem perder as fronteiras; outros erros aguardam o próximo ciclo. O limite de requisições da fornecedora não foi informado no manual e deve ser confirmado antes de aumentar a frequência ou o número de usuários.
 - Em falhas, o painel exibe um aviso e mantém somente posições ainda recentes, removendo as vencidas a cada dez segundos. “Última consulta bem-sucedida” só avança quando há resposta válida; cada popup mostra a hora efetiva do GPS em Brasília.
-- Chassi, ano e carroceria não constam neste contrato e não são exibidos. Para recuperá-los é necessária uma fonte cadastral complementar. `route_id`, `trip_id`, `shape_id`, sentido e direção são reservados e não permitem inferir itinerário/viagem.
+- Chassi, ano, carroceria e tipo de veículo são enriquecidos pelo cadastro privado descrito abaixo. `route_id`, `trip_id`, `shape_id`, sentido e direção são reservados na API GPS e não permitem inferir itinerário/viagem.
+
+## Cadastro fixo da frota
+
+`NOVACAP_FLEET_JSON` contém um recorte da planilha de frota, armazenado como **Secret/Sensitive** na Vercel, no mesmo ambiente e branch do GPS. A planilha, o JSON real e seus dados internos não devem entrar no repositório público nem no bundle do navegador. O servidor retorna apenas os campos permitidos dos veículos que têm posição atual.
+
+O cadastro é fixo e deve ser atualizado somente quando a composição ou os dados da frota mudarem. Não há sincronização periódica com o Drive. Após substituir a variável, gere outro deployment. O campo `referenceDate` identifica a data do cadastro; não é um horário de GPS e não define se um veículo está operando.
+
+Exemplo inteiramente fictício da estrutura:
+
+```json
+{
+  "version": 1,
+  "referenceDate": "2026-11-24",
+  "emissionStandard": "Euro VI",
+  "vehicles": [{
+    "id": "VEICULO-EXEMPLO",
+    "nome_chassi": "MODELO EXEMPLO EURO VI",
+    "ano_fabricacao": "2025",
+    "carroceria": "FABRICANTE EXEMPLO",
+    "tipo_veiculo": "Ônibus urbano"
+  }]
+}
+```
+
+O vínculo usa o identificador completo do veículo, normalizando somente espaços nas pontas e caixa. Prefixos B/C não são removidos. IDs duplicados invalidam o cadastro para evitar associações arbitrárias. Sem correspondência ou com configuração ausente/inválida, o GPS continua funcionando e o painel sinaliza a indisponibilidade cadastral.
+
+O padrão **Euro VI para toda a frota** é uma correção informada pelo responsável pela Novacap em 28/11/2026. A configuração registra essa correção; quando `emissionStandard` é `Euro VI`, o adaptador também corrige a indicação `EURO V` no nome do chassi, preservando o restante do modelo. A planilha de origem não é alterada. Placa, permissão, status de licenciamento e demais colunas não são devolvidas por esta integração.
 
 ## Desenvolvimento e validação
 
@@ -45,7 +72,7 @@ vercel dev
 
 Configure uma credencial de desenvolvimento no ambiente **Development** ou no arquivo `.env.local` ignorado pelo Git. Secrets de Preview/Production não devem ser copiados para o repositório. `.env.example` contém somente o nome da variável.
 
-Os testes automatizados usam dados e credenciais sintéticos, sem acessar a fornecedora. Cobrem normalização, duplicação, dados ausentes, atrasos, janelas UTC, HTTP 413, erros, timeout e isolamento do token. A validação de autenticação, latência e frota real exige um preview com a credencial completa.
+Os testes automatizados usam dados e credenciais sintéticos, sem acessar a fornecedora. Cobrem normalização, duplicação, dados ausentes, atrasos, janelas UTC, HTTP 413, erros, timeout, isolamento do token, vínculo cadastral, correção Euro VI e limitação dos campos retornados. A validação de autenticação, latência e frota real exige um preview com a credencial completa.
 
 O Docker/nginx e o workflow Kubernetes herdados não executam as funções serverless. Esta integração usa a hospedagem Vercel do fork.
 

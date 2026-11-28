@@ -8,6 +8,7 @@ export function GPSProvider({ children }) {
   const [realtimeSPPO, setRealtimeSPPO] = useState([]);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [status, setStatus] = useState('loading');
+  const [fleetStatus, setFleetStatus] = useState(null);
 
   useEffect(() => {
     let stopped = false;
@@ -26,6 +27,7 @@ export function GPSProvider({ children }) {
         if (!stopped) {
           setRealtimeSPPO(data.veiculos.filter(item => item.datahora >= Date.now() - MAX_AGE_MS));
           setLastUpdated(data.consultadoEm);
+          setFleetStatus(data.cadastroFrota?.status ?? 'not_configured');
           setStatus('success');
         }
       } catch {
@@ -48,7 +50,7 @@ export function GPSProvider({ children }) {
     };
   }, []);
   return (
-    <GPSContext.Provider value={{ realtimeSPPO, lastUpdated, status }}>
+    <GPSContext.Provider value={{ realtimeSPPO, lastUpdated, status, fleetStatus }}>
       {children}
     </GPSContext.Provider>
   );

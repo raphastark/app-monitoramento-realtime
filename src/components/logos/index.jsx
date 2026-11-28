@@ -7,7 +7,7 @@ const timeFormat = new Intl.DateTimeFormat('pt-BR', {
 });
 
 function Logos() {
-  const { lastUpdated, status, realtimeSPPO } = useContext(GPSContext);
+  const { lastUpdated, status, realtimeSPPO, fleetStatus } = useContext(GPSContext);
   const message = status === 'loading' ? 'Carregando posições…'
     : status === 'error' ? 'Falha na atualização. Tentaremos novamente em um minuto.'
     : realtimeSPPO.length === 0 ? 'Nenhuma posição válida nos últimos 5 minutos.'
@@ -17,6 +17,7 @@ function Logos() {
       <h2>Painel de Últimas Posições — Novacap</h2>
       <p role="status">{message}</p>
       {lastUpdated && <p>Última consulta bem-sucedida (Brasília): {timeFormat.format(new Date(lastUpdated))}</p>}
+      {fleetStatus && fleetStatus !== 'ready' && <p>Dados cadastrais da frota indisponíveis.</p>}
     </>
   );
   return (

@@ -1,4 +1,5 @@
 import { fetchNovacapPositions, normalizePositions, POSITION_MAX_AGE_MS } from '../server/novacap.js';
+import { enrichPositions, readFleetCatalog } from '../server/fleet.js';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
@@ -17,9 +18,11 @@ export default async function handler(req, res) {
       token, start: end - POSITION_MAX_AGE_MS, end,
       signal: AbortSignal.timeout(15000),
     });
+    const fleet = readFleetCatalog(process.env.NOVACAP_FLEET_JSON);
     return res.status(200).json({
-      veiculos: normalizePositions(positions, end),
+      veiculos: enrichPositions(normalizePositions(positions, end), fleet),
       consultadoEm: new Date(end).toISOString(),
+      cadastroFrota: { status: fleet.status, dataReferencia: fleet.referenceDate },
     });
   } catch (error) {
     // Nunca retornar/logar corpo de erro da fornecedora, request ou credencial.
