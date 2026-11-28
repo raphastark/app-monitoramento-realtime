@@ -1,15 +1,31 @@
+import { fetchNovacapPositions, normalizePositions, POSITION_MAX_AGE_MS } from '../server/novacap.js';
+
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'private, no-store');
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET');
+    return res.status(405).json({ error: 'Método não permitido.' });
+  }
+  const token = process.env.NOVACAP_GPS_TOKEN?.trim();
+  if (!token || !/^[A-Z0-9]{64}$/.test(token)) {
+    return res.status(503).json({ error: 'Integração GPS ainda não configurada.' });
+  }
+  // O cliente não escolhe empresa, URL ou janela: esta rota só serve o mapa atual.
+  const end = Date.now();
   try {
-    const { dataInicial, dataFinal } = req.query;
-    const url = `https://dados.mobilidade.rio/gps/sppo?dataInicial=${dataInicial}&dataFinal=${dataFinal}`;
-    const response = await fetch(url);
-    if (!response.ok) {
-      return res.status(response.status).json({ error: `Upstream error: ${response.status}` });
-    }
-    const data = await response.json();
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.status(200).json(data);
+    const positions = await fetchNovacapPositions({
+      token, start: end - POSITION_MAX_AGE_MS, end,
+      signal: AbortSignal.timeout(15000),
+    });
+    return res.status(200).json({
+      veiculos: normalizePositions(positions, end),
+      consultadoEm: new Date(end).toISOString(),
+    });
   } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch SPPO data' });
+    // Nunca retornar/logar corpo de erro da fornecedora, request ou credencial.
+    const unavailable = [401, 403, 429, 503].includes(error.status);
+    return res.status(unavailable ? 503 : 502).json({
+      error: 'Não foi possível atualizar as posições. Nova tentativa em um minuto.',
+    });
   }
 }

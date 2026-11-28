@@ -6,7 +6,7 @@ function Tables() {
     const {trackedSPPO, selectedLinhas, setSelectedLinhas} = useContext(MovingMarkerContext)
 
     function countLinhas(data) {
-        const linhaCounts = {};
+        const linhaCounts = Object.create(null);
         data.forEach(item => {
             const linha = item.linha;
             if (linhaCounts[linha]) {
@@ -21,7 +21,7 @@ function Tables() {
 
     const options = Object.keys(linhaCounts).map(linha => ({
         value: linha,
-        label: linha,
+        label: linha || 'Não informada',
     }));
 
     const handleChange = selectedOptions => {
@@ -33,7 +33,7 @@ function Tables() {
           <table className=" border-separate border-spacing-1 ">
             <thead>
                 <tr>
-                  <th>SPPO</th>
+                  <th>Novacap</th>
                 </tr>
             </thead>
             <tbody>
@@ -44,8 +44,9 @@ function Tables() {
         </table >
           <div className="my-10">
              <div className="my-10">
-             <label  >Selecionar Linha SPPO: </label>
+             <label htmlFor="linhas-novacap">Selecionar linha: </label>
                 <Select
+                    inputId="linhas-novacap"
                     value={selectedLinhas}
                     onChange={handleChange}
                     options={options}
@@ -58,7 +59,6 @@ function Tables() {
          </div>
           <table className=" border-separate border-spacing-1 ">
               <thead>
-                <tr>SPPO</tr>
                   <tr>
                       <th>Linha</th>
                       <th>Contagem</th>
@@ -68,8 +68,8 @@ function Tables() {
                   {selectedLinhas
                       && selectedLinhas.map(selectedLinha => (
                           <tr key={selectedLinha.value}>
-                              <td>{selectedLinha.value}</td>
-                              <td>{linhaCounts[selectedLinha.value]}</td>
+                              <td>{selectedLinha.label}</td>
+                              <td>{linhaCounts[selectedLinha.value] || 0}</td>
                           </tr>
                       ))
                      

@@ -1,4 +1,4 @@
-import { MapContainer, TileLayer, LayerGroup } from "react-leaflet"
+import { MapContainer, TileLayer, LayerGroup, AttributionControl } from "react-leaflet"
 import { useContext, useState} from "react"
 import './App.css'
 import { useMap } from 'react-leaflet/hooks'
@@ -54,12 +54,14 @@ function App() {
         )}
       </div>
 
-      <MapContainer center={[-22.935872, -43.455088]} zoom={12} >
+      <MapContainer center={[-22.935872, -43.455088]} zoom={12} attributionControl={false} >
+
+        <AttributionControl position="topright" />
 
         <TileLayer
           onLoad={(e) => { e.target._map.invalidateSize() }}
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-          subdomains="abcd"
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         />
         <div id="map"></div>
       <LayerGroup>
