@@ -1,5 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
+import { Analytics } from '@vercel/analytics/react'
 // Ordem das folhas: reset, Leaflet, design system; App.css (importado pelo App) vem por último.
 import './index.css'
 import 'leaflet/dist/leaflet.css'
@@ -13,6 +14,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <GPSProvider>
       <MovingMarkerProvider>
         <App />
+        <Analytics />
       </MovingMarkerProvider>
     </GPSProvider>
   </React.StrictMode>,
