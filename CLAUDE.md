@@ -25,13 +25,13 @@ The UI follows the Novacap design system. `src/styles/novacap.css` is a copy of 
 ## Integration constraints
 
 - `NOVACAP_GPS_TOKEN` is server-only, never `VITE_`-prefixed, logged, or committed.
-- `NOVACAP_FLEET_JSON` is a private fixed fleet snapshot in Vercel, updated only when fleet composition/details change. Do not add periodic Drive synchronization. Never commit real rows or put the full catalog into frontend assets.
+- `NOVACAP_FLEET_JSON` is a fixed fleet snapshot kept server-side in Vercel (Production only; previews show the catalog as unavailable), updated only when fleet composition/details change: regenerate it from the SMTR spreadsheet, replace the variable and redeploy production. The app never reads Google Sheets. Do not add periodic Drive synchronization. Never commit real rows or put the full catalog into frontend assets.
 - `server/fleet.js` joins exact vehicle IDs and returns only allowed descriptive fields for current positions. Missing/invalid catalog must not stop GPS. All chassis are Euro VI per the owner's correction; preserve the chassis model while correcting Euro V labels. Do not edit the source spreadsheet.
 - Source endpoint and company 421 are fixed server-side. Query bounds are the last five minutes in UTC; the upstream selects by send time, but deduplication/freshness use GPS time.
 - Keep explicit null checks for numeric values. Null speed differs from zero; missing service must remain visible as unknown.
 - Preserve newest GPS position per vehicle, including when older positions arrive later or intervals overlap.
 - Do not reintroduce fleet-prefix filtering: the credential restricts the company.
-- Private responses use `private, no-store`. Deployment Protection controls who can access positions; the proxy alone does not authenticate viewers.
+- The dashboard is a public-utility service: vehicle positions, lines and the allowed fleet fields are public by the owner's decision (2026-11-28), as on the SMTR panel and in apps like Moovit. The production domain stays open on purpose; Vercel's Standard Protection (login only on previews and deployment URLs) is intended, so do not flag the public production URL or propose protecting it. What stays private is the GPSConecta credential, which never reaches the browser, and the source spreadsheet columns that are not returned (plates, permits, licensing). `/api/sppo` keeps `private, no-store` so no cache serves stale positions.
 - Production is on Vercel, Node 24. Legacy Docker/nginx/Kubernetes configuration does not serve the new API handler.
 
 See README.md for secret setup and the required live validation before production activation.
