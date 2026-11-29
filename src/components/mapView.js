@@ -1,12 +1,15 @@
 // Enquadramento inicial do mapa: abre na área atendida pelas linhas da Novacap
 // (Zona Norte e Centro), não no município inteiro.
 
-// Retângulo [sul, oeste] → [norte, leste] que cobre as linhas, com pequena folga:
-// oeste no ponto final da 917 em Padre Miguel, leste no Centro (371),
+// Retângulo [sul, oeste] → [norte, leste] que cobre as linhas:
+// oeste no ponto final da 917 em Padre Miguel (-43.4464), leste na Avenida Passos,
+// ponto mais a leste da 371, que tem ponto final na Praça da República (-43.1825),
 // norte em Anchieta (624) e sul no Andaraí (607). Refazer se o itinerário mudar.
+// A folga a leste e a oeste é curta de propósito (~500 m): com ela, uma tela larga
+// (2560×1600 a 125%) abre no zoom 13 ao lado do painel.
 export const AREA_DAS_LINHAS = [
-  [-22.94, -43.455],
-  [-22.82, -43.17],
+  [-22.94, -43.451],
+  [-22.82, -43.177],
 ];
 
 // Folga entre a área e as bordas visíveis do mapa (e o que fica por cima dele).
