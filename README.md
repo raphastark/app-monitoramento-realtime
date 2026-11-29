@@ -12,24 +12,24 @@ O mapa-base usa tiles públicos do OpenStreetMap, com atribuição. O endereço 
 4. Abra o preview autenticado, confirme as posições e compare veículo, serviço, velocidade e horário com a fornecedora.
 5. Para ativar em produção após revisão, configure o segredo em **Production** e publique a versão revisada.
 
-O proxy protege a credencial, mas não substitui o controle de acesso ao painel: quem acessa `/api/sppo` recebe as posições. Mantenha a **Deployment Protection** e confira a cobertura de todos os domínios usados, inclusive customizados. A resposta usa `private, no-store` e não habilita CORS aberto.
+O painel é um serviço de utilidade pública: posições, linhas e os campos cadastrais permitidos são públicos por decisão do responsável (28/11/2026), como no painel da SMTR e em aplicativos como o Moovit. O domínio de produção fica aberto de propósito; a proteção padrão da Vercel exige login apenas em previews e URLs de deploy. O proxy existe para proteger a credencial da GPSConecta, que nunca chega ao navegador. A resposta usa `private, no-store`, para nenhum cache servir posições antigas, e não habilita CORS aberto.
 
 ## Funcionamento
 
 - O navegador consulta `/api/sppo` ao abrir e repete 60 segundos após cada tentativa, sem sobreposição; nenhuma chamada BRT é feita pela interface.
 - O servidor consulta `GET https://apiproducao.ccomobility.com.br/api/v1/GpsRioonibus`, usando `Authorization: Bearer …`, `empresa=421` e os últimos cinco minutos em ISO 8601 UTC (`Z`). O navegador não define a empresa, o endereço ou o intervalo.
 - O intervalo da fornecedora seleciona por `datetime_envio`. Para mostrar a última posição real, o adaptador deduplica por `id_veiculo` e escolhe o maior `datetime`, mesmo se um ponto antigo chegar depois.
-- Pontos sem identificação/coordenadas válidas, mais antigos que cinco minutos ou mais de um minuto no futuro são descartados. Velocidade `null` e serviço vazio aparecem como **Não informada**, sem inventar valores.
+- Pontos sem identificação/coordenadas válidas, mais antigos que cinco minutos ou mais de um minuto no futuro são descartados. Velocidade `null` e serviço vazio aparecem como “—”, sem inventar valores; velocidade zero continua sendo `0 km/h`.
 - A credencial já restringe a consulta à Novacap. Não se aplica mais o filtro por prefixos `B51`/`C51`, que poderia ocultar identificadores válidos. O recorte geográfico do Rio existente no painel foi preservado.
 - A API tem timeout total de 15 segundos. Em HTTP 413, o servidor divide o intervalo, com limite mínimo de divisão, sem perder as fronteiras; outros erros aguardam o próximo ciclo. O limite de requisições da fornecedora não foi informado no manual e deve ser confirmado antes de aumentar a frequência ou o número de usuários.
-- Em falhas, o painel exibe um aviso e mantém somente posições ainda recentes, removendo as vencidas a cada dez segundos. “Última consulta bem-sucedida” só avança quando há resposta válida; cada popup mostra a hora efetiva do GPS em Brasília.
-- Chassi, ano, carroceria e tipo de veículo são enriquecidos pelo cadastro privado descrito abaixo. `route_id`, `trip_id`, `shape_id`, sentido e direção são reservados na API GPS e não permitem inferir itinerário/viagem.
+- Em falhas, o painel exibe um aviso e mantém somente posições ainda recentes, removendo as vencidas a cada dez segundos. O selo do GPS no cabeçalho mostra a hora da última consulta bem-sucedida e fica vermelho quando a fonte cai; cada popup mostra a hora efetiva do GPS em Brasília.
+- Chassi, ano, carroceria e tipo de veículo são enriquecidos pelo cadastro fixo descrito abaixo. `route_id`, `trip_id`, `shape_id`, sentido e direção são reservados na API GPS e não permitem inferir itinerário/viagem.
 
 ## Cadastro fixo da frota
 
-`NOVACAP_FLEET_JSON` contém um recorte da planilha de frota, armazenado como **Secret/Sensitive** na Vercel, no mesmo ambiente e branch do GPS. A planilha, o JSON real e seus dados internos não devem entrar no repositório público nem no bundle do navegador. O servidor retorna apenas os campos permitidos dos veículos que têm posição atual.
+`NOVACAP_FLEET_JSON` contém um recorte da planilha de frota da SMTR, armazenado como **Sensitive** na Vercel, só em **Production**: os previews mostram o cadastro como indisponível. A planilha e o JSON real não entram no repositório nem no bundle do navegador. O servidor retorna apenas os campos permitidos dos veículos que têm posição atual; placa, permissão e licenciamento ficam de fora.
 
-O cadastro é fixo e deve ser atualizado somente quando a composição ou os dados da frota mudarem. Não há sincronização periódica com o Drive. Após substituir a variável, gere outro deployment. O campo `referenceDate` identifica a data do cadastro; não é um horário de GPS e não define se um veículo está operando.
+O cadastro é fixo e deve ser atualizado somente quando a composição ou os dados da frota mudarem. O app não lê o Google Sheets e não há sincronização periódica com o Drive: atualizar a planilha não muda o painel. Para levar a mudança ao app, gere o JSON de novo a partir da planilha, substitua a variável e faça um novo deployment de produção. O campo `referenceDate` identifica a data do cadastro; não é um horário de GPS e não define se um veículo está operando.
 
 O painel separa **frota cadastrada** de **veículos no mapa**, que dependem de GPS válido com até cinco minutos e do recorte geográfico herdado, incluindo exclusão de áreas de garagem. Ausência no mapa não significa exclusão da frota nem prova de que o veículo esteja fora de operação. A integração com a fornecedora de redundância Zirix fica para uma etapa futura; nenhuma consulta a ela é feita nesta versão.
 
