@@ -98,7 +98,17 @@
   .painel-cabecalho .nv-cabecalho__selos {
     flex-basis: 100%;
     margin-left: 0;
-    gap: 6px 18px;
+    gap: 4px 18px;
+  }
+  /* No celular o selo fica só com o estado; o detalhe aparece no desktop. */
+  .painel-cabecalho .nv-selo__linha2 {
+    display: none;
+  }
+  .painel-cabecalho .nv-selo__linha1 {
+    font-size: var(--text-sm);
+  }
+  .painel-cabecalho .nv-selo .nv-ponto {
+    margin-top: 6px;
   }
   .painel-lateral {
     display: none;
@@ -106,6 +116,13 @@
   }
   .painel-lateral.is-aberto {
     display: grid;
+  }
+}
+
+/* Telas estreitas: só o boneco (símbolo registrado), para o botão caber ao lado do título. */
+@media (max-width: 480px) {
+  .painel-cabecalho .nv-marca__letras {
+    display: none;
   }
 }
 
