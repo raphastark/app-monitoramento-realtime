@@ -29,7 +29,7 @@ export default function Cabecalho({ children }) {
       <span className="nv-cabecalho__divisor" />
       <div className="nv-cabecalho__texto">
         <h1 className="nv-cabecalho__titulo">Últimas posições</h1>
-        <span className="nv-cabecalho__subtitulo">GPS de até 5 min · consulta automática a cada minuto</span>
+        <span className="nv-cabecalho__subtitulo">GPS de até 5 min · atualiza a cada minuto</span>
       </div>
       {children}
       <div className="nv-cabecalho__selos" role="status" aria-live="polite">

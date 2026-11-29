@@ -26,7 +26,7 @@ test('recência em segundos, minutos e horas', () => {
 
 test('selo do GPS: operacional, fonte principal fora (crítico) e carregando', () => {
   assert.deepEqual(gpsSeal({ status: 'success', lastUpdated: consulta }),
-    { tone: 'ok', line1: 'GPS Conecta · Operacional', line2: 'consulta 20:56 · a cada 1 min' });
+    { tone: 'ok', line1: 'GPS Conecta · Operacional', line2: 'consulta 20:56' });
   assert.equal(gpsSeal({ status: 'error', lastUpdated: consulta }).tone, 'critico');
   assert.equal(gpsSeal({ status: 'error', lastUpdated: consulta }).line2, 'última consulta 28/11/2026 20:56');
   assert.equal(gpsSeal({ status: 'error', lastUpdated: null }).line2, 'nenhuma consulta concluída');

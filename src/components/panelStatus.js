@@ -40,7 +40,7 @@ export function formatRecency(timestamp, now) {
 
 export function gpsSeal({ status, lastUpdated }) {
   if (status === 'success') {
-    return { tone: 'ok', line1: 'GPS Conecta · Operacional', line2: `consulta ${formatTime(lastUpdated)} · a cada 1 min` };
+    return { tone: 'ok', line1: 'GPS Conecta · Operacional', line2: `consulta ${formatTime(lastUpdated)}` };
   }
   if (status === 'error') {
     return {
