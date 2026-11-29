@@ -10,6 +10,7 @@ export function GPSProvider({ children }) {
   const [status, setStatus] = useState('loading');
   const [fleetStatus, setFleetStatus] = useState(null);
   const [fleetTotal, setFleetTotal] = useState(null);
+  const [fleetReferenceDate, setFleetReferenceDate] = useState(null);
 
   useEffect(() => {
     let stopped = false;
@@ -30,6 +31,7 @@ export function GPSProvider({ children }) {
           setLastUpdated(data.consultadoEm);
           setFleetStatus(data.cadastroFrota?.status ?? 'not_configured');
           setFleetTotal(data.cadastroFrota?.totalVeiculos ?? null);
+          setFleetReferenceDate(data.cadastroFrota?.dataReferencia ?? null);
           setStatus('success');
         }
       } catch {
@@ -52,7 +54,7 @@ export function GPSProvider({ children }) {
     };
   }, []);
   return (
-    <GPSContext.Provider value={{ realtimeSPPO, lastUpdated, status, fleetStatus, fleetTotal }}>
+    <GPSContext.Provider value={{ realtimeSPPO, lastUpdated, status, fleetStatus, fleetTotal, fleetReferenceDate }}>
       {children}
     </GPSContext.Provider>
   );

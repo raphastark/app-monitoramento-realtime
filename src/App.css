@@ -1,26 +1,132 @@
-/* Barlow Condensed do design system Novacap (SIL OFL, ver assets/fonts). */
-@font-face {
-  font-family: 'Barlow Condensed';
-  font-weight: 600;
-  font-display: swap;
-  src: url('./assets/fonts/BarlowCondensed-600.woff2') format('woff2');
+/* Painel de últimas posições. Tokens, fontes e componentes nv-* vêm de styles/novacap.css;
+   aqui ficam só o arranjo sobre o mapa, as pílulas de linha e o ajuste do Leaflet ao design system. */
+
+/* ═══ Mapa e camada sobreposta ═══ */
+.painel-mapa {
+  position: fixed;
+  inset: 0;
+  font-family: var(--font-body);
+}
+.painel-sobreposto {
+  position: fixed;
+  inset: 12px 12px 28px; /* 28px embaixo deixa a atribuição do mapa visível */
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-cards);
+  pointer-events: none;
+}
+.painel-sobreposto > * {
+  pointer-events: auto;
 }
 
-/* Tokens do design system Novacap usados pelas pílulas e pela legenda (tema claro). */
-:root {
-  --color-surface: #ffffff;
-  --color-text: #1a1d24;
-  --color-text-2: #3a3e48;
-  --color-muted: #6b6f7a;
-  --font-heading: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+/* ═══ Cabeçalho ═══ */
+.painel-alternar {
+  display: none;
 }
 
-#root {
-  margin: 0 auto;
-  text-align: center;
+/* ═══ Painel lateral ═══ */
+.painel-lateral {
+  align-self: flex-end;
+  width: 340px;
+  max-width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: var(--gap-cards);
+}
+.painel-manchete {
+  margin-top: 6px;
+  gap: 14px;
+}
+.painel-manchete .nv-manchete__numero {
+  font-size: var(--text-display);
+}
+.painel-manchete .nv-manchete__apoio {
+  padding-bottom: 4px;
+}
+.painel-lateral .nv-campo {
+  margin-bottom: 16px;
+}
+.painel-linhas {
+  grid-template-columns: auto 1fr auto;
+  gap: 8px 12px;
+}
+.painel-linhas__total {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--text-lg);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.painel-vazio {
+  color: var(--color-muted);
 }
 
-/* Pílula de linha: cor da linha-base, número sempre escrito. */
+@media (max-width: 760px) {
+  .painel-sobreposto {
+    inset: 8px 8px 24px;
+    gap: 8px;
+  }
+  .painel-cabecalho {
+    padding: 12px 16px;
+    gap: 10px 14px;
+  }
+  .painel-cabecalho .nv-marca {
+    gap: 10px;
+  }
+  .painel-cabecalho .nv-marca__boneco {
+    height: 30px;
+  }
+  .painel-cabecalho .nv-marca__letras {
+    height: 13px;
+  }
+  .painel-cabecalho .nv-cabecalho__divisor {
+    height: 30px;
+  }
+  .painel-cabecalho .nv-cabecalho__titulo {
+    font-size: var(--text-lg);
+  }
+  .painel-cabecalho .nv-cabecalho__subtitulo {
+    display: none;
+  }
+  .painel-alternar {
+    display: inline-flex;
+    margin-left: auto;
+  }
+  .painel-cabecalho .nv-cabecalho__selos {
+    flex-basis: 100%;
+    margin-left: 0;
+    gap: 4px 18px;
+  }
+  /* No celular o selo fica só com o estado; o detalhe aparece no desktop. */
+  .painel-cabecalho .nv-selo__linha2 {
+    display: none;
+  }
+  .painel-cabecalho .nv-selo__linha1 {
+    font-size: var(--text-sm);
+  }
+  .painel-cabecalho .nv-selo .nv-ponto {
+    margin-top: 6px;
+  }
+  .painel-lateral {
+    display: none;
+    width: 100%;
+  }
+  .painel-lateral.is-aberto {
+    display: grid;
+  }
+}
+
+/* Telas estreitas: só o boneco (símbolo registrado), para o botão caber ao lado do título. */
+@media (max-width: 480px) {
+  .painel-cabecalho .nv-marca__letras {
+    display: none;
+  }
+}
+
+/* ═══ Pílula de linha: cor da linha-base, número sempre escrito ═══ */
 .nv-pilula-icone {
   background: none;
   border: 0;
@@ -33,9 +139,9 @@
   height: 16px;
   padding: 0 4px;
   border: 1.5px solid var(--cor-linha);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--cor-linha);
-  color: var(--color-surface);
+  color: #fff; /* sempre sobre a cor da linha, nos dois temas */
   font: 600 11px/1 var(--font-heading);
   font-variant-numeric: tabular-nums;
   letter-spacing: .02em;
@@ -66,73 +172,86 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-.nv-num {
-  font-variant-numeric: tabular-nums;
-}
-.legenda-linhas td:first-child {
-  text-align: left;
+  white-space: nowrap;
 }
 
-#map {
-  height: 100vh;
-  width: 100vw;
+/* ═══ Leaflet no padrão do design system: borda de 1px, sem sombra ═══ */
+.leaflet-bar,
+.leaflet-touch .leaflet-bar {
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  box-shadow: none;
 }
-                      
-                      
-.leaflet-popup-content{
-  line-height: 1.4 !important;
+.leaflet-bar a,
+.leaflet-touch .leaflet-bar a {
+  color: var(--color-text);
 }
-.leaflet-container .leaflet-popup-content p{
-  margin: .5rem 0;
+.leaflet-bar a:hover {
+  background: var(--color-selected);
 }
-.search{
-  z-index: 11111;
-  position: fixed;
-  color: black;
-  top: 20px;
-  right: 0 ;
-  left: 0;
+.leaflet-container a.leaflet-popup-close-button {
+  color: var(--color-muted);
 }
-.tables{
-  z-index: 11111;
-  position: fixed;
-  color: black;
-  top: 35px;
-  right: 20px ;
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  box-shadow: none;
+}
+.leaflet-popup-content-wrapper {
+  border: var(--border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+}
+.leaflet-popup-tip {
+  border: var(--border);
+}
+.leaflet-popup-content {
+  margin: 14px 18px;
+  font-size: var(--text-md);
+  line-height: 1.4;
+  min-width: 220px;
+}
+.leaflet-tooltip {
+  padding: 3px 8px;
+  border: var(--border);
+  border-radius: var(--radius-control);
+  box-shadow: none;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+}
+
+/* ═══ Popup do veículo ═══ */
+.veiculo__topo {
   display: flex;
-    flex-direction: column;
-
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
 }
-.tables table{
-  padding: .4rem;
-  background: white;
-  border-radius: .4rem;
+.veiculo__id {
+  font-weight: 500;
+  font-size: var(--text-base);
+  color: var(--color-heading);
 }
-.tables label{
-    padding: .4rem;
-      background: white;
-      border-radius: .4rem;
-
+.veiculo__dados {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  margin: 0;
 }
-
-.select{
-  max-width: 208px !important;
+.veiculo__dados dt {
+  color: var(--color-text-3);
+  font-size: var(--text-sm);
 }
-.my-10{
-  margin-block: 1rem;
+.veiculo__dados dd {
+  margin: 0;
 }
-.logos{
-  padding: .5rem;
-  position: fixed;
-  z-index: 1111;
-  top: 0;
-  left:0;
-  display: flex;
+.veiculo__dados .apagado {
+  color: var(--color-muted);
 }
-.info{
-  background-color: white;
-  color: #000;
-  padding: .5rem;
-
+.veiculo__rodape {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: var(--border);
+  font-size: var(--text-sm);
+  color: var(--color-text-3);
 }

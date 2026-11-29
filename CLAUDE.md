@@ -14,9 +14,13 @@ Novacap GPS monitoring dashboard, derived from the SMTR React/Vite/Leaflet app.
 
 `GPSProvider` polls `/api/sppo` → Vercel serverless handler → private GPSConecta/CCO Mobility API → normalized numeric coordinates, vehicle/service identifiers, speed and GPS timestamp → `MovingMarkerProvider` preserves the Rio geographic filter → Leaflet markers and line counts.
 
-The provider exposes `realtimeSPPO`, `lastUpdated`, `status`, `fleetStatus`, and `fleetTotal`. The marker context exposes `trackedSPPO`, `visibleSPPO` (filtered by selected lines; used by both the markers and the "No mapa" count), `selectedLinhas`, and `setSelectedLinhas`. The provider merges each response with the previous state by vehicle, keeping the newest GPS time until it expires. Legacy BRT files remain unused by the interface.
+The provider exposes `realtimeSPPO`, `lastUpdated`, `status`, `fleetStatus`, `fleetTotal`, and `fleetReferenceDate`. The marker context exposes `trackedSPPO`, `visibleSPPO` (filtered by selected lines; used by both the markers and the "No mapa" count), `selectedLinhas`, and `setSelectedLinhas`. The provider merges each response with the previous state by vehicle, keeping the newest GPS time until it expires. Legacy BRT files remain unused by the interface.
 
 Markers are pills with the line written on them, colored by `src/components/lines.js`: a fixed line→color map (the color follows the line, never its count or order), chosen inside the Novacap design system (no brand orange, no status green/amber/red/gray; white text ≥ 4.5:1). Variants (SV624, SP265…) use the parent line's color, hollow; garage and empty service stay neutral; a line missing from the map falls back to a neutral color until added. Color never identifies a line alone. The service string comes from the upstream API and must stay HTML-escaped in the Leaflet icon. Keep total registered fleet distinct from vehicles currently on the map; Zirix redundancy is deferred and must not be queried in this version.
+
+## Interface
+
+The UI follows the Novacap design system. `src/styles/novacap.css` is a copy of the design system's stylesheet (tokens, fonts, `nv-*` components); do not edit components there, put app-specific layout in `src/App.css`, and take colors, fonts, spacing and radii from its variables. The map fills the screen; a pointer-transparent overlay holds the common dark header (`src/components/header`, brand plus GPS and fleet-catalog status seals) and the side panel (`src/components/table`: notices, the "No mapa agora" headline with its fraction, and the line filter and distribution). Texts, seal states and date formats live in `src/components/panelStatus.js` and are unit-tested. Design-system rules that apply here: brand orange only in the header rule, never in data; green/amber/red/gray only for status; no shadows or gradients; no emoji; empty values are "—" in muted color.
 
 ## Integration constraints
 
