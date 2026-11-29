@@ -24,6 +24,15 @@ function pillIcon(style) {
   return icon;
 }
 
+// Cabeçalho e painel ficam sobre o mapa: o popup se desloca para fora deles.
+// No celular o painel só aparece quando aberto, então basta a folga do cabeçalho.
+function panPadding() {
+  const wide = window.matchMedia('(min-width: 761px)').matches;
+  return wide
+    ? { topLeft: [16, 180], bottomRight: [376, 40] }
+    : { topLeft: [12, 130], bottomRight: [12, 40] };
+}
+
 // Vazio é "—" em cor apagada, como no design system.
 function Valor({ children }) {
   return children ? <dd>{children}</dd> : <dd className="apagado">—</dd>;
@@ -37,6 +46,7 @@ export default function BusMarkerSPPO({ id, data }) {
   }, [latitude, longitude]);
   const style = lineStyle(data.linha);
   const cadastro = data.cadastro;
+  const padding = panPadding();
   return (
     <LeafletTrackingMarker
       icon={pillIcon(style)}
@@ -47,7 +57,7 @@ export default function BusMarkerSPPO({ id, data }) {
       key={id}
     >
       <Tooltip direction="top">{data.ordem} · {lineDescription(style)}</Tooltip>
-      <Popup maxHeight={320} autoPanPaddingTopLeft={[20, 140]} autoPanPaddingBottomRight={[20, 130]}>
+      <Popup maxHeight={320} autoPanPaddingTopLeft={padding.topLeft} autoPanPaddingBottomRight={padding.bottomRight}>
         <div className="veiculo">
           <div className="veiculo__topo">
             <LinePill linha={data.linha} decorative />
