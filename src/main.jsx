@@ -7,6 +7,9 @@ import './styles/novacap.css'
 import App from './App.jsx'
 import { GPSProvider } from './hooks/getGPS.jsx'
 import { MovingMarkerProvider } from './hooks/getMovingMarkers.jsx'
+import { inject } from '@vercel/analytics'
+
+inject()
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
