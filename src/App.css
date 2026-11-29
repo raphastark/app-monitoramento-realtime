@@ -1,6 +1,77 @@
+/* Barlow Condensed do design system Novacap (SIL OFL, ver assets/fonts). */
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-weight: 600;
+  font-display: swap;
+  src: url('./assets/fonts/BarlowCondensed-600.woff2') format('woff2');
+}
+
+/* Tokens do design system Novacap usados pelas pílulas e pela legenda (tema claro). */
+:root {
+  --color-surface: #ffffff;
+  --color-text: #1a1d24;
+  --color-text-2: #3a3e48;
+  --color-muted: #6b6f7a;
+  --font-heading: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+
 #root {
   margin: 0 auto;
   text-align: center;
+}
+
+/* Pílula de linha: cor da linha-base, número sempre escrito. */
+.nv-pilula-icone {
+  background: none;
+  border: 0;
+}
+.nv-pilula {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 16px;
+  padding: 0 4px;
+  border: 1.5px solid var(--cor-linha);
+  border-radius: 999px;
+  background: var(--cor-linha);
+  color: var(--color-surface);
+  font: 600 11px/1 var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  /* Anel da cor do fundo separa pílulas sobrepostas, sem sombra. */
+  outline: 1.5px solid var(--color-surface);
+}
+.nv-pilula-icone .nv-pilula {
+  width: 100%;
+}
+/* Variante (SV, SP…): cor da linha-mãe, vazada. */
+.nv-pilula--variant {
+  border-width: 2px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.nv-pilula--garage {
+  border-color: var(--color-muted);
+  background: var(--color-surface);
+  color: var(--color-text-2);
+}
+.nv-pilula--unknown {
+  border: 1.5px dashed var(--color-muted);
+  background: var(--color-surface);
+  color: var(--color-muted);
+}
+.linha-opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.nv-num {
+  font-variant-numeric: tabular-nums;
+}
+.legenda-linhas td:first-child {
+  text-align: left;
 }
 
 #map {

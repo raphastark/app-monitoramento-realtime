@@ -1,30 +1,44 @@
-import { useContext} from "react"
+/* eslint-disable react/prop-types */
+import { useContext } from "react"
 import { MovingMarkerContext } from "../../hooks/getMovingMarkers"
 import { GPSContext } from "../../hooks/getGPS"
 import Select from 'react-select';
+import LinePill from "../LinePill";
+import { lineStyle, sortLines } from "../lines";
+
+function countLinhas(data) {
+    const linhaCounts = Object.create(null);
+    data.forEach(item => {
+        linhaCounts[item.linha] = (linhaCounts[item.linha] || 0) + 1;
+    });
+    return linhaCounts;
+}
+
+// Garagem e linha vazia ganham nome por extenso; nas demais a pílula já diz a linha.
+function extra(linha) {
+    const { kind } = lineStyle(linha);
+    if (kind === 'garage') return 'Garagem';
+    if (kind === 'unknown') return 'Não informada';
+    return null;
+}
+
+function OptionLabel({ value }) {
+    const text = extra(value);
+    return <span className="linha-opcao"><LinePill linha={value} decorative={Boolean(text)} />{text}</span>;
+}
 
 function Tables() {
     const {trackedSPPO, visibleSPPO, selectedLinhas, setSelectedLinhas} = useContext(MovingMarkerContext)
     const { fleetTotal } = useContext(GPSContext)
 
-    function countLinhas(data) {
-        const linhaCounts = Object.create(null);
-        data.forEach(item => {
-            const linha = item.linha;
-            if (linhaCounts[linha]) {
-                linhaCounts[linha] += 1;
-            } else {
-                linhaCounts[linha] = 1;
-            }
-        });
-        return linhaCounts;
-    }
     const linhaCounts = countLinhas(trackedSPPO);
+    const linhas = sortLines(linhaCounts);
 
-    const options = Object.keys(linhaCounts).map(linha => ({
+    const options = linhas.map(linha => ({
         value: linha,
         label: linha || 'Não informada',
     }));
+    const legenda = selectedLinhas?.length ? selectedLinhas.map(selected => selected.value) : linhas;
 
     const handleChange = selectedOptions => {
         setSelectedLinhas(selectedOptions);
@@ -56,14 +70,16 @@ function Tables() {
                     value={selectedLinhas}
                     onChange={handleChange}
                     options={options}
+                    formatOptionLabel={OptionLabel}
                     isMulti
                     isSearchable
-                    placeholder="Ex.: 101"
+                    placeholder="Ex.: 371"
                     className="select"
                 />
          </div>
          </div>
-          <table className=" border-separate border-spacing-1 ">
+          {legenda.length > 0 && (
+          <table className="legenda-linhas border-separate border-spacing-1 ">
               <thead>
                   <tr>
                       <th>Linha</th>
@@ -71,17 +87,15 @@ function Tables() {
                   </tr>
               </thead>
               <tbody>
-                  {selectedLinhas
-                      && selectedLinhas.map(selectedLinha => (
-                          <tr key={selectedLinha.value}>
-                              <td>{selectedLinha.label}</td>
-                              <td>{linhaCounts[selectedLinha.value] || 0}</td>
-                          </tr>
-                      ))
-                     
-                  }
+                  {legenda.map(linha => (
+                      <tr key={linha}>
+                          <td><OptionLabel value={linha} /></td>
+                          <td className="nv-num">{linhaCounts[linha] || 0}</td>
+                      </tr>
+                  ))}
               </tbody>
           </table>
+          )}
     </div>
   )
 }
