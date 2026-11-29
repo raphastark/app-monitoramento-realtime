@@ -8,10 +8,21 @@ const OCULTO = retangulo(0, 0, 0, 0); // getBoundingClientRect de display: none
 test('área das linhas fica na Zona Norte e no Centro, sem a Zona Oeste', () => {
   const [[sul, oeste], [norte, leste]] = AREA_DAS_LINHAS;
   assert.ok(sul < norte && oeste < leste);
-  // Ponto final da 917 em Padre Miguel e a 371 no Centro, vistos no GPS.
+  // Ponto final da 917 em Padre Miguel e a 371 na Avenida Passos, vistos no GPS.
   assert.ok(oeste <= -43.4464 && oeste > -43.5, 'não chega a Bangu/Campo Grande');
-  assert.ok(leste >= -43.1828);
+  assert.ok(leste >= -43.1825);
   assert.ok(norte >= -22.829 && sul <= -22.9316);
+});
+
+test('tela larga (2560×1600 a 125%, ~2008×1135 de janela) abre no zoom 13 ao lado do painel', () => {
+  const mapa = retangulo(0, 0, 2008, 1135);
+  const cabecalho = retangulo(12, 12, 1984, 88);
+  const painel = retangulo(2008 - 12 - 340, 114, 340, 548);
+  const { paddingTopLeft, paddingBottomRight } = margensDoEnquadramento(mapa, cabecalho, painel);
+  const livre = mapa.width - paddingTopLeft[0] - paddingBottomRight[0];
+  const [[, oeste], [, leste]] = AREA_DAS_LINHAS;
+  const larguraNoZoom13 = (leste - oeste) / 360 * 256 * 2 ** 13; // Web Mercator: x é linear na longitude
+  assert.ok(larguraNoZoom13 <= livre - 16, `${larguraNoZoom13.toFixed(0)} px > ${livre} px livres`);
 });
 
 test('desktop: desconta o cabeçalho em cima e a coluna do painel à direita', () => {
