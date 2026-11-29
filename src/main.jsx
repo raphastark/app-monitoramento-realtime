@@ -7,9 +7,7 @@ import './styles/novacap.css'
 import App from './App.jsx'
 import { GPSProvider } from './hooks/getGPS.jsx'
 import { MovingMarkerProvider } from './hooks/getMovingMarkers.jsx'
-import { inject } from '@vercel/analytics'
-
-inject()
+import { Analytics } from '@vercel/analytics/react'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -18,5 +16,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <App />
       </MovingMarkerProvider>
     </GPSProvider>
+    <Analytics />
   </React.StrictMode>,
 )
