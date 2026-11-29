@@ -1,10 +1,28 @@
-import { MapContainer, TileLayer, LayerGroup, AttributionControl, ZoomControl } from "react-leaflet"
-import { useContext, useState } from "react"
+import { MapContainer, TileLayer, LayerGroup, AttributionControl, ZoomControl, useMap } from "react-leaflet"
+import { useContext, useLayoutEffect, useState } from "react"
 import './App.css'
 import { MovingMarkerContext } from "./hooks/getMovingMarkers"
 import BusMarkerSPPO from "./components/MovingMarkerSPPO"
 import Painel from "./components/table"
 import Cabecalho from "./components/header"
+import { AREA_DAS_LINHAS, margensDoEnquadramento } from "./components/mapView"
+
+// Reenquadra a área das linhas uma vez, já descontando cabeçalho e painel, que ficam por cima do mapa.
+// Roda antes de as camadas entrarem no mapa, então nenhum ladrilho do primeiro enquadramento é baixado.
+// O zoom em quartos de nível (zoomSnap) deixa a área caber justa em qualquer tela; com níveis
+// inteiros o celular abriria um nível inteiro mais longe.
+function EnquadramentoInicial() {
+  const map = useMap()
+  useLayoutEffect(() => {
+    const margens = margensDoEnquadramento(
+      map.getContainer().getBoundingClientRect(),
+      document.querySelector('.painel-cabecalho')?.getBoundingClientRect(),
+      document.getElementById('painel-lateral')?.getBoundingClientRect(),
+    )
+    map.fitBounds(AREA_DAS_LINHAS, { ...margens, animate: false })
+  }, [map])
+  return null
+}
 
 function App() {
   const { visibleSPPO } = useContext(MovingMarkerContext)
@@ -14,11 +32,12 @@ function App() {
     <>
       <MapContainer
         className="painel-mapa"
-        center={[-22.935872, -43.455088]}
-        zoom={12}
+        bounds={AREA_DAS_LINHAS}
+        zoomSnap={0.25}
         zoomControl={false}
         attributionControl={false}
       >
+        <EnquadramentoInicial />
         <ZoomControl position="bottomleft" />
         <AttributionControl position="bottomright" />
         <TileLayer
