@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './index.css'
 import 'leaflet/dist/leaflet.css'
+import './styles/novacap.css'
 import { GPSProvider } from './hooks/getGPS.jsx'
 import { MovingMarkerProvider } from './hooks/getMovingMarkers.jsx'
 

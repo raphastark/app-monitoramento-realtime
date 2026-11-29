@@ -1,80 +1,52 @@
-import { MapContainer, TileLayer, LayerGroup, AttributionControl } from "react-leaflet"
-import { useContext, useState} from "react"
+import { MapContainer, TileLayer, LayerGroup, AttributionControl, ZoomControl } from "react-leaflet"
+import { useContext, useState } from "react"
 import './App.css'
-import { useMap } from 'react-leaflet/hooks'
 import { MovingMarkerContext } from "./hooks/getMovingMarkers"
 import BusMarkerSPPO from "./components/MovingMarkerSPPO"
-import Tables from "./components/table"
-import Logos from "./components/logos"
+import Painel from "./components/table"
+import Cabecalho from "./components/header"
 
 function App() {
   const { visibleSPPO } = useContext(MovingMarkerContext)
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-
-  const toggleDropdown = () => {
-    setIsDropdownOpen(!isDropdownOpen);
-  };
-
-  const ComponentResize = () => {
-    const map = useMap()
-    setTimeout(() => {
-      map.invalidateSize()
-    }, 0)
-    return null
-  }
-
+  const [painelAberto, setPainelAberto] = useState(false);
 
   return (
     <>
-      
-    <Logos/>
-<div className="tables hidden sm:block">
-      <Tables/>
-</div>
-      <button
-        type="button"
-        className="absolute right-10 z-[100000] block sm:hidden top-5 rounded-md border border-gray-300 shadow-sm px-2 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-gray-100"
-        onClick={toggleDropdown}
+      <MapContainer
+        className="painel-mapa"
+        center={[-22.935872, -43.455088]}
+        zoom={12}
+        zoomControl={false}
+        attributionControl={false}
       >
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M3.33301 5H16.6663M3.33301 8.33333H16.6663M3.33301 11.6667H16.6663M3.33301 15H16.6663" stroke="black" strokeWidth="1.66667" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-
-      </button>
-      <div className="absolute right-10 top-[6rem] z-[100000] block sm:hidden">
-       
-
-        {isDropdownOpen && (
-            <div className="text-black bg-white p-4"   role="menu"
-            aria-orientation="vertical"
-            aria-labelledby="dropdown-menu"
-            id="dropdown-menu">
-                <Tables />
-            </div>
-        )}
-      </div>
-
-      <MapContainer center={[-22.935872, -43.455088]} zoom={12} attributionControl={false} >
-
-        <AttributionControl position="topright" />
-
+        <ZoomControl position="bottomleft" />
+        <AttributionControl position="bottomright" />
         <TileLayer
-          onLoad={(e) => { e.target._map.invalidateSize() }}
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         />
-        <div id="map"></div>
-      <LayerGroup>
+        <LayerGroup>
           {visibleSPPO.map(e => (
-            <div key={e.ordem}>
-              <BusMarkerSPPO key={e.ordem} id={e.ordem} data={e} />
-            </div>
+            <BusMarkerSPPO key={e.ordem} id={e.ordem} data={e} />
           ))}
-      </LayerGroup>
-      
-        <ComponentResize />
-    </MapContainer>
-     
+        </LayerGroup>
+      </MapContainer>
+
+      {/* Camada sobre o mapa: só cabeçalho e painel recebem cliques. */}
+      <div className="painel-sobreposto">
+        <Cabecalho>
+          <button
+            type="button"
+            className="nv-btn painel-alternar"
+            aria-expanded={painelAberto}
+            aria-controls="painel-lateral"
+            onClick={() => setPainelAberto(aberto => !aberto)}
+          >
+            {painelAberto ? 'Ver mapa' : 'Linhas'}
+          </button>
+        </Cabecalho>
+        <Painel id="painel-lateral" aberto={painelAberto} />
+      </div>
     </>
   )
 }

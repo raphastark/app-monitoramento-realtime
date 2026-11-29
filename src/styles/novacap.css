@@ -1,0 +1,394 @@
+/* Design system Novacap — cópia de styles.css (Claude Design/novacap-design-system, 28/10/2026),
+   com os tokens color-pilot-1/2 do artifact Design System (01/11/2026) e sem a fonte serifada,
+   que só serve a documentos. Não editar componentes aqui: ajustes do painel ficam em App.css. */
+/* ═══════════════════════════════════════════════════════════════════════════
+   Novacap — design system da Viação Novacap S/A
+   A única folha de estilo do sistema: tokens (variáveis :root) + componentes.
+   Fonte de verdade da marca: o registro no INPI (assets/simbolo.svg).
+
+   Dois contextos, os mesmos papéis de cor:
+   - Claro (padrão): papel, documentos, slides e telas claras.
+   - Escuro: só em telas (dashboards, TV de CCO). Ative com
+     data-tema="escuro" no <html> ou em qualquer contêiner, ou com .nv-escuro.
+   Regra que vale para tudo: o laranja é só da marca. Nunca em botão,
+   gráfico, versão ou alerta.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Fontes da marca, subconjunto latino (licença SIL OFL em fonts/OFL-*.txt). */
+@font-face { font-family: "Barlow"; src: url("fonts/Barlow-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("fonts/Barlow-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("fonts/Barlow-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("fonts/Barlow-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("fonts/BarlowCondensed-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("fonts/BarlowCondensed-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("fonts/BarlowCondensed-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+
+:root {
+  /* — Marca (do vetor registrado; não mudam com o tema) — */
+  --color-brand-blue: #2B3245;          /* azul Novacap: títulos no papel, faixa da assinatura */
+  --color-brand-orange: #DD7548;        /* laranja Novacap: só marca, fio e marcador */
+  --color-brand-orange-screen: #E87A3E; /* o mesmo laranja nas telas (fio do cabeçalho) */
+  --color-paper: #F6F1E8;               /* papel: divisores de slide, fundos impressos */
+  --color-paper-rule: #D9D5CD;          /* fio quente das tabelas impressas */
+  --color-header: #293046;              /* cabeçalho dos painéis, nos dois temas */
+  --color-header-divider: #46506A;
+  --color-header-text: #ECEEF2;
+  --color-header-text-2: #C3C9D5;
+  --color-header-ok: #58D19B;           /* ponto "operacional" no cabeçalho (sempre escuro) */
+  --color-accent: var(--color-brand-orange); /* accent = marca. Não é cor de ação. */
+
+  /* — Tipografia — */
+  --font-heading: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif; /* títulos, capas, números grandes */
+  --font-heading-weight: 700;
+  --font-body: "Barlow", "Segoe UI", system-ui, sans-serif;   /* interface, tabelas, texto de tela */
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif; /* texto corrido de documentos */
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace; /* datas, códigos, IDs, rótulos */
+
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-base: 15px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --text-kpi: 38px;
+  --text-display: 64px;
+  --text-hero: 104px;
+
+  /* — Espaço, raio, elevação — */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;   /* entre blocos */
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --gap-cards: 14px; /* entre cards */
+
+  --radius-xs: 2px;   /* blocos de atividade */
+  --radius-sm: 4px;   /* barras de progresso */
+  --radius-control: 6px; /* botões, campos, segmentados */
+  --radius-md: 8px;   /* cards e cabeçalho */
+  --radius-lg: 8px;   /* nada passa de 8px */
+  --radius-pill: 999px;
+
+  --shadow-sm: none;  /* sem sombras: a separação é feita por borda */
+  --shadow-md: none;
+  --shadow-lg: none;
+}
+
+/* — Papéis de cor · claro (padrão; data-tema="claro" volta ao claro dentro de uma área escura) — */
+:root, [data-tema="claro"], .nv-claro {
+  --color-bg: #F3F4F7;          /* fundo da página na tela */
+  --color-surface: #FFFFFF;     /* cards, folhas, slides */
+  --color-track: #E3E6EC;       /* trilho de barra */
+  --color-border: #DDE1E8;      /* borda de card, fio de tabela na tela */
+  --color-control-border: #C9CED8;
+  --color-selected: #E3E6EC;    /* opção ativa no controle segmentado */
+  --color-text: #1A1D24;        /* texto principal */
+  --color-text-2: #3A3E48;      /* rótulos */
+  --color-text-3: #4A4F5C;      /* legendas */
+  --color-muted: #6B6F7A;       /* apagado, "—", metadados */
+  --color-heading: #2B3245;     /* títulos e valores de destaque */
+  --color-on-heading: #FFFFFF;  /* texto sobre --color-heading */
+
+  /* — Semântica: quatro estados fixos (ok, atenção, crítico, sem dados) — */
+  --color-ok: #1F9D63;
+  --color-warn: #E8A33D;        /* ponto de atenção */
+  --color-warn-text: #B7791F;   /* texto de atenção no claro */
+  --color-critical: #F05A5A;    /* ponto crítico */
+  --color-critical-text: #C2410C; /* número ruim no papel ("vermelho-tijolo") */
+  --color-nodata: #8E98A9;
+  --color-pending: #5B74A8;     /* pendente / versão anterior */
+  --color-version-old: #A3ABBA; /* 3ª versão e mais antigas */
+  --color-empty: #C9CED8;       /* contorno de "sem ping" */
+  --color-pilot-1: #73456E;     /* piloto mais novo (artifact Design System Novacap, 01/11/2026) */
+  --color-pilot-2: #157A82;     /* segundo piloto simultâneo */
+  --color-focus: #5B74A8;
+  --color-divider: var(--color-border);
+  --border: 1px solid var(--color-border);
+  color-scheme: light;
+}
+
+/* — Papéis de cor · escuro (só telas) — */
+[data-tema="escuro"], .nv-escuro {
+  --color-bg: #141D2B;
+  --color-surface: #1B2433;
+  --color-track: #222B3B;
+  --color-border: #2A3446;
+  --color-control-border: #3A4459;
+  --color-selected: #2A3446;
+  --color-text: #ECEEF2;
+  --color-text-2: #C3C9D5;
+  --color-text-3: #B7BFCC;
+  --color-muted: #8E98A9;
+  --color-heading: #ECEEF2;
+  --color-on-heading: #141D2B;
+  --color-ok: #58D19B;
+  --color-warn-text: #E8A33D;
+  --color-critical-text: #F05A5A;
+  --color-pending: #7C93C3;
+  --color-version-old: #56607A;
+  --color-empty: #3A4459;
+  --color-pilot-1: #E0C3FD;
+  --color-pilot-2: #B1F6FB;
+  --color-focus: #7C93C3;
+  --color-paper: #1B2433;       /* papel no escuro = superfície (documentos e slides ficam sempre no claro) */
+  --color-paper-rule: #2A3446;
+  --color-divider: var(--color-border);
+  --border: 1px solid var(--color-border);
+  color-scheme: dark;
+}
+
+/* ═══ Base ═══ */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+[data-tema], .nv-escuro, .nv-claro { color: var(--color-text); }
+h1, h2, h3 { font-family: var(--font-heading); font-weight: var(--font-heading-weight); color: var(--color-heading); line-height: 1; margin: 0; text-wrap: balance; }
+h1 { font-size: var(--text-display); }
+h2 { font-size: 40px; }
+h3 { font-size: var(--text-2xl); }
+p { margin: 0; text-wrap: pretty; }
+a { color: var(--color-heading); text-decoration: underline; text-underline-offset: 2px; }
+a:hover { color: var(--color-pending); }
+code, kbd, samp { font-family: var(--font-mono); font-size: 0.92em; }
+img { max-width: 100%; }
+::selection { background: color-mix(in srgb, var(--color-pending) 30%, transparent); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* ═══ Utilitários de tipo ═══ */
+.nv-num { font-variant-numeric: tabular-nums; }
+.nv-mono { font-family: var(--font-mono); }
+.nv-serif { font-family: var(--font-serif); }
+/* Rótulo técnico: mono, caixa alta, espaçado (datas, códigos, seções). */
+.nv-rotulo {
+  font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 400;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--color-muted);
+}
+.nv-rotulo--marca { color: var(--color-brand-orange); }
+/* Número grande: Barlow Condensed 700, sempre tabular. */
+.nv-numero {
+  font-family: var(--font-heading); font-weight: 700; line-height: .95;
+  color: var(--color-heading); font-variant-numeric: tabular-nums;
+}
+.nv-numero--ruim { color: var(--color-critical-text); }
+/* Texto corrido de documento. */
+.nv-texto { font-family: var(--font-serif); font-size: 16px; line-height: 1.65; color: var(--color-text); max-width: 66ch; }
+/* Lista com travessão laranja (slides e documentos). */
+.nv-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .6em; }
+.nv-lista li { display: grid; grid-template-columns: 1.4em 1fr; }
+.nv-lista li::before { content: "—"; color: var(--color-brand-orange); }
+
+/* ═══ Marca ═══ */
+.nv-marca { display: inline-flex; align-items: center; gap: 16px; }
+.nv-marca__boneco { height: 50px; width: auto; display: block; }
+.nv-marca__letras { height: 21px; width: auto; display: block; }
+.nv-marca--pequena { gap: 10px; }
+.nv-marca--pequena .nv-marca__boneco { height: 22px; }
+.nv-marca--pequena .nv-marca__letras { height: 9px; }
+/* Assinatura oficial: faixa sangrando pela borda esquerda, símbolo fechando a faixa. */
+.nv-assinatura { display: block; height: auto; }
+
+/* ═══ Cabeçalho dos painéis (igual em todos os apps, nos dois temas) ═══ */
+.nv-cabecalho {
+  display: flex; align-items: center; gap: 26px; flex-wrap: wrap;
+  padding: 18px 28px;
+  background: var(--color-header); color: var(--color-header-text);
+  border-radius: var(--radius-md);
+  border-bottom: 2px solid var(--color-brand-orange-screen);
+}
+.nv-cabecalho__divisor { width: 1px; height: 42px; background: var(--color-header-divider); flex: none; }
+.nv-cabecalho__texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nv-cabecalho__titulo { font-family: var(--font-body); font-weight: 700; font-size: var(--text-xl); line-height: 1.2; color: var(--color-header-text); margin: 0; }
+.nv-cabecalho__subtitulo { font-size: var(--text-md); color: var(--color-header-text-2); }
+.nv-cabecalho__selos { margin-left: auto; display: flex; gap: 24px; flex-wrap: wrap; }
+.nv-selo { display: flex; align-items: flex-start; gap: 8px; }
+.nv-selo .nv-ponto { margin-top: 7px; }
+.nv-selo__linha1 { display: block; font-weight: 600; font-size: var(--text-md); color: var(--color-header-text); }
+.nv-selo__linha2 { display: block; font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-header-text-2); }
+/* No cabeçalho os pontos usam sempre os tons do escuro. */
+.nv-cabecalho .nv-ponto--ok { background: var(--color-header-ok); }
+
+/* ═══ Pontos e status ═══ */
+.nv-ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--color-nodata); }
+.nv-ponto--ok { background: var(--color-ok); }
+.nv-ponto--atencao { background: var(--color-warn); }
+.nv-ponto--critico { background: var(--color-critical); }
+.nv-ponto--sem-dados { background: var(--color-nodata); }
+.nv-ponto--pendente { background: var(--color-pending); }
+.nv-status { display: inline-flex; align-items: center; gap: 7px; font-size: var(--text-sm); }
+.nv-status .nv-ponto { width: 7px; height: 7px; }
+.nv-status__sufixo { color: var(--color-warn-text); font-weight: 600; }
+.nv-status--sem-dados { color: var(--color-text-2); }
+
+/* ═══ Botões ═══ */
+.nv-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 9px 18px; min-height: 40px;
+  font: 500 var(--text-base)/1.2 var(--font-body);
+  color: var(--color-text); background: var(--color-surface);
+  border: 1px solid var(--color-control-border); border-radius: var(--radius-control);
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+.nv-btn:hover { background: var(--color-selected); }
+.nv-btn:active { background: color-mix(in srgb, var(--color-selected) 70%, var(--color-text) 8%); }
+.nv-btn:disabled, .nv-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.nv-btn--primario { background: var(--color-heading); color: var(--color-on-heading); border-color: var(--color-heading); }
+.nv-btn--primario:hover { background: color-mix(in srgb, var(--color-heading) 88%, var(--color-bg)); }
+.nv-btn--fantasma { background: transparent; border-color: transparent; }
+.nv-btn--fantasma:hover { background: var(--color-selected); }
+.nv-btn--icone { padding: 0; width: 40px; }
+.nv-btn svg { width: 16px; height: 16px; flex: none; }
+
+/* ═══ Controle segmentado (filtros com contagem) ═══ */
+.nv-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--color-control-border); border-radius: var(--radius-control); overflow: hidden; font-size: var(--text-sm); }
+.nv-seg__opcao {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+  font: inherit; color: var(--color-text-2); background: transparent; border: 0;
+  border-left: 1px solid var(--color-control-border); cursor: pointer; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.nv-seg__opcao:first-child { border-left: 0; }
+.nv-seg__opcao:hover { background: color-mix(in srgb, var(--color-selected) 60%, transparent); }
+.nv-seg__opcao[aria-pressed="true"], .nv-seg__opcao.is-ativa { background: var(--color-selected); color: var(--color-text); font-weight: 600; }
+.nv-seg__opcao .nv-ponto { width: 7px; height: 7px; }
+
+/* ═══ Etiquetas (pílulas) ═══ */
+.nv-tag {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px;
+  font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.4;
+  color: var(--color-text-2); background: transparent;
+  border: 1px solid var(--color-control-border); border-radius: var(--radius-pill);
+}
+.nv-tag__quadrado { width: 8px; height: 8px; border-radius: 1px; background: var(--color-ok); }
+
+/* ═══ Campos ═══ */
+.nv-campo { display: grid; gap: 6px; }
+.nv-campo > label { font-size: var(--text-sm); font-weight: 600; color: var(--color-text-2); }
+.nv-input, .nv-select {
+  width: 100%; min-height: 38px; padding: 8px 12px;
+  font: 400 var(--text-md)/1.3 var(--font-body); color: var(--color-text);
+  background: var(--color-surface); border: 1px solid var(--color-control-border); border-radius: var(--radius-control);
+}
+.nv-input::placeholder { color: var(--color-muted); }
+.nv-input:hover, .nv-select:hover { border-color: var(--color-muted); }
+.nv-input:focus-visible, .nv-select:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+.nv-select { appearance: none; padding-right: 32px; background-image: linear-gradient(45deg, transparent 50%, var(--color-muted) 50%), linear-gradient(135deg, var(--color-muted) 50%, transparent 50%); background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+.nv-busca { position: relative; }
+.nv-busca .nv-input { padding-left: 34px; }
+.nv-busca svg { position: absolute; left: 11px; top: 50%; translate: 0 -50%; width: 15px; height: 15px; color: var(--color-muted); pointer-events: none; }
+
+/* ═══ Cards ═══ */
+.nv-card { background: var(--color-surface); border: var(--border); border-radius: var(--radius-md); padding: 24px 28px; min-width: 0; }
+.nv-card--compacto { padding: 16px 20px; }
+.nv-card__topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.nv-card__titulo { font-family: var(--font-body); font-weight: 700; font-size: var(--text-lg); line-height: 1.25; color: var(--color-text); margin: 0; }
+.nv-card__meta { font-size: var(--text-sm); color: var(--color-text-3); }
+.nv-card__rodape { margin-top: 14px; font-size: var(--text-sm); color: var(--color-text-3); display: grid; gap: 2px; }
+
+/* ═══ Indicadores ═══ */
+/* KPI neutro, horizontal: rótulo e descrição à esquerda, valor à direita. Sem ícone, sem seta, sem cor. */
+.nv-kpi { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.nv-kpi__rotulo { font-weight: 600; font-size: var(--text-md); color: var(--color-text-2); }
+.nv-kpi__desc { font-size: var(--text-sm); color: var(--color-text-3); }
+.nv-kpi__valor { font-family: var(--font-heading); font-weight: 700; font-size: var(--text-kpi); line-height: 1; color: var(--color-heading); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nv-kpi__valor small { font-size: .5em; font-weight: 600; color: var(--color-muted); }
+/* KPI vertical (grade de 3–4 indicadores). */
+.nv-kpi--vertical { flex-direction: column; align-items: flex-start; gap: 4px; }
+/* Número-manchete: a pergunta da tela respondida em um número. */
+.nv-manchete { display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap; }
+.nv-manchete__numero { font-family: var(--font-heading); font-weight: 700; font-size: var(--text-hero); line-height: .85; color: var(--color-heading); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.nv-manchete__apoio { font-size: var(--text-base); color: var(--color-text-2); padding-bottom: 8px; }
+.nv-manchete__apoio strong { color: var(--color-text); font-weight: 600; }
+
+/* ═══ Barras ═══ */
+/* Barra segmentada: uma fatia por categoria, na proporção. */
+.nv-barra { display: flex; gap: 2px; height: 16px; border-radius: var(--radius-sm); overflow: hidden; background: var(--color-track); }
+.nv-barra__fatia { min-width: 3px; background: var(--color-version-old); }
+.nv-barra__fatia--alvo { background: var(--color-ok); }
+.nv-barra__fatia--anterior { background: var(--color-pending); }
+.nv-barra__fatia--antiga { background: var(--color-version-old); }
+.nv-legenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-text-2); font-variant-numeric: tabular-nums; }
+.nv-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.nv-legenda i { width: 9px; height: 9px; border-radius: 1px; display: inline-block; background: var(--color-version-old); }
+/* Barra horizontal sobre trilho (distribuição). */
+.nv-distribuicao { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px 14px; font-variant-numeric: tabular-nums; }
+.nv-distribuicao__trilho { height: 12px; border-radius: var(--radius-sm); background: var(--color-track); overflow: hidden; }
+.nv-distribuicao__trilho > i { display: block; height: 100%; background: var(--color-version-old); }
+
+/* Blocos de atividade (um por dia). */
+.nv-atividade { display: inline-flex; gap: 5px; }
+.nv-atividade i { width: 18px; height: 10px; border-radius: var(--radius-xs); background: var(--color-version-old); }
+.nv-atividade i.alvo { background: var(--color-ok); }
+.nv-atividade i.anterior { background: var(--color-pending); }
+.nv-atividade i.vazio { background: transparent; box-shadow: inset 0 0 0 1px var(--color-empty); }
+
+/* ═══ Avisos ═══ */
+/* Aviso de falha: card neutro, ponto colorido, frase curta. Nunca o amarelo padrão. */
+.nv-aviso { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; background: var(--color-surface); border: var(--border); border-radius: var(--radius-md); font-size: var(--text-md); color: var(--color-text-2); }
+.nv-aviso .nv-ponto { margin-top: 6px; }
+.nv-aviso strong { color: var(--color-text); font-weight: 600; }
+
+/* ═══ Tabelas ═══ */
+/* Tela: fios finos, cabeçalho em rótulo, IDs em mono. */
+.nv-tabela { width: 100%; border-collapse: collapse; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.nv-tabela th { text-align: left; font-size: var(--text-xs); font-weight: 600; color: var(--color-text-3); padding: 10px; white-space: nowrap; }
+.nv-tabela td { padding: 11px 10px; border-top: 1px solid var(--color-border); vertical-align: middle; }
+.nv-tabela th:first-child, .nv-tabela td:first-child { padding-left: 22px; }
+.nv-tabela th:last-child, .nv-tabela td:last-child { padding-right: 22px; }
+.nv-tabela .id { font-family: var(--font-mono); font-size: var(--text-xs); }
+.nv-tabela .forte { font-weight: 600; }
+.nv-tabela .apagado { color: var(--color-muted); }
+.nv-tabela .num { text-align: right; }
+.nv-rolagem { overflow-x: auto; }
+/* Papel: só fios, sem fundo. Cabeçalho em mono, fio forte em cima e embaixo. */
+.nv-tabela--papel { font-family: var(--font-body); font-size: 14px; border-top: 2px solid var(--color-text); border-bottom: 2px solid var(--color-text); }
+.nv-tabela--papel th { font-family: var(--font-mono); font-weight: 400; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted); padding: 8px 0; }
+.nv-tabela--papel td { border-top: 1px solid var(--color-paper-rule); padding: 8px 0; }
+.nv-tabela--papel th + th, .nv-tabela--papel td + td { padding-left: 12px; }
+.nv-tabela--papel th:first-child, .nv-tabela--papel td:first-child { padding-left: 0; }
+.nv-tabela--papel th:last-child, .nv-tabela--papel td:last-child { padding-right: 0; }
+.nv-tabela--papel .ruim { color: var(--color-critical-text); font-weight: 600; }
+
+/* Linha de números de documento (3 colunas entre fios). */
+.nv-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); border-top: 1px solid var(--color-brand-blue); border-bottom: 1px solid var(--color-brand-blue); }
+.nv-numeros > div { display: grid; gap: 2px; padding: 10px 12px; border-left: 1px solid var(--color-paper-rule); }
+.nv-numeros > div:first-child { border-left: 0; padding-left: 0; }
+.nv-numeros .nv-numero { font-size: 32px; }
+
+/* Lista de ocorrências (mestre): o que tem problema vem primeiro; zero fica neutro. */
+.nv-ocorrencias { display: grid; }
+.nv-ocorrencia { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 12px 0; border-top: var(--border); }
+.nv-ocorrencia:first-child { border-top: 0; }
+.nv-ocorrencia__nome { font-weight: 600; }
+.nv-ocorrencia__desc { display: block; font-size: var(--text-sm); color: var(--color-text-3); font-weight: 400; }
+.nv-ocorrencia__valor { font-family: var(--font-heading); font-weight: 700; font-size: 28px; font-variant-numeric: tabular-nums; }
+.nv-sem-ocorrencias { padding-top: 12px; border-top: var(--border); font-size: var(--text-sm); color: var(--color-muted); }
+
+/* ═══ Layout de painel ═══ */
+.nv-pagina { max-width: 1440px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: var(--space-5); }
+.nv-linha { display: grid; gap: var(--gap-cards); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.nv-linha--destaque { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.nv-pilha { display: grid; gap: var(--gap-cards); }
+@media (max-width: 860px) { .nv-linha--destaque { grid-template-columns: 1fr; } }
+
+/* ═══ Peças de impressão ═══ */
+/* Cabeçalho técnico do miolo: marca pequena, departamento, código e revisão. */
+.nv-folha-topo { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--color-brand-blue); font-family: var(--font-mono); font-size: 11px; color: var(--color-muted); letter-spacing: .06em; }
+.nv-folha-topo__codigo { margin-left: auto; }
+/* Rodapé de todas as páginas: fundação e lema, discretos. */
+.nv-folha-rodape { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--color-paper-rule); font-family: var(--font-mono); font-size: 10px; color: var(--color-muted); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

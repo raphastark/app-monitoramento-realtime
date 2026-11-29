@@ -3,11 +3,9 @@ import { useEffect, useState } from 'react';
 import { Popup, Tooltip } from 'react-leaflet';
 import { LeafletTrackingMarker } from 'react-leaflet-tracking-marker';
 import L from 'leaflet';
+import LinePill from './LinePill';
 import { lineDescription, lineStyle, pillHtml, pillWidth } from './lines';
-
-const timeFormat = new Intl.DateTimeFormat('pt-BR', {
-  timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'medium',
-});
+import { formatDateTime, formatRecency, formatReferenceDate } from './panelStatus';
 
 // Um ícone por aparência: reaproveitar evita recriar o DOM do marcador a cada consulta.
 const icons = new Map();
@@ -26,6 +24,11 @@ function pillIcon(style) {
   return icon;
 }
 
+// Vazio é "—" em cor apagada, como no design system.
+function Valor({ children }) {
+  return children ? <dd>{children}</dd> : <dd className="apagado">—</dd>;
+}
+
 export default function BusMarkerSPPO({ id, data }) {
   const { latitude, longitude } = data;
   const [previousPosition, setPreviousPosition] = useState([latitude, longitude]);
@@ -33,6 +36,7 @@ export default function BusMarkerSPPO({ id, data }) {
     setPreviousPosition([latitude, longitude]);
   }, [latitude, longitude]);
   const style = lineStyle(data.linha);
+  const cadastro = data.cadastro;
   return (
     <LeafletTrackingMarker
       icon={pillIcon(style)}
@@ -43,21 +47,40 @@ export default function BusMarkerSPPO({ id, data }) {
       key={id}
     >
       <Tooltip direction="top">{data.ordem} · {lineDescription(style)}</Tooltip>
-      <Popup maxHeight={300} autoPanPaddingTopLeft={[20, 140]} autoPanPaddingBottomRight={[20, 130]}>
-        <p>Veículo: <strong>{data.ordem}</strong></p>
-        <p>Linha: <strong>{data.linha || 'Não informada'}</strong></p>
-        <p>Velocidade: <strong>{data.velocidade === null ? 'Não informada' : `${data.velocidade} km/h`}</strong></p>
-        <p>Horário do GPS (Brasília): <strong>{timeFormat.format(data.datahora)}</strong></p>
-        {data.cadastro ? (
-          <>
-            <p>Chassi: <strong>{data.cadastro.nome_chassi || 'Não informado'}</strong></p>
-            <p>Ano de fabricação: <strong>{data.cadastro.ano_fabricacao || 'Não informado'}</strong></p>
-            <p>Carroceria: <strong>{data.cadastro.carroceria || 'Não informada'}</strong></p>
-            <p>Tipo de veículo: <strong>{data.cadastro.tipo_veiculo || 'Não informado'}</strong></p>
-            {data.cadastro.padrao_emissao && <p>Emissões: <strong>{data.cadastro.padrao_emissao}</strong></p>}
-            <p>Cadastro de {data.cadastro.data_referencia.split('-').reverse().join('/')}</p>
-          </>
-        ) : <p>Cadastro do veículo indisponível.</p>}
+      <Popup maxHeight={320} autoPanPaddingTopLeft={[20, 140]} autoPanPaddingBottomRight={[20, 130]}>
+        <div className="veiculo">
+          <div className="veiculo__topo">
+            <LinePill linha={data.linha} decorative />
+            <span className="veiculo__id nv-mono">{data.ordem}</span>
+          </div>
+          <dl className="veiculo__dados">
+            <dt>Linha</dt>
+            <Valor>{data.linha}</Valor>
+            <dt>Velocidade</dt>
+            <Valor>{data.velocidade === null ? null : `${data.velocidade} km/h`}</Valor>
+            <dt>GPS</dt>
+            <dd><span className="nv-mono">{formatDateTime(data.datahora)}</span> · {formatRecency(data.datahora, Date.now())}</dd>
+            {cadastro && (
+              <>
+                <dt>Chassi</dt>
+                <Valor>{cadastro.nome_chassi}</Valor>
+                <dt>Ano</dt>
+                <Valor>{cadastro.ano_fabricacao}</Valor>
+                <dt>Carroceria</dt>
+                <Valor>{cadastro.carroceria}</Valor>
+                <dt>Tipo</dt>
+                <Valor>{cadastro.tipo_veiculo}</Valor>
+                <dt>Emissões</dt>
+                <Valor>{cadastro.padrao_emissao}</Valor>
+              </>
+            )}
+          </dl>
+          <p className="veiculo__rodape">
+            {cadastro
+              ? <>Cadastro de <span className="nv-mono">{formatReferenceDate(cadastro.data_referencia)}</span></>
+              : 'Cadastro do veículo indisponível.'}
+          </p>
+        </div>
       </Popup>
     </LeafletTrackingMarker>
   );
