@@ -4,6 +4,10 @@
 .vercel/
 node_modules/
 dist/
+tests/
+k8s/
+Dockerfile
+nginx.conf
 .env
 .env.*
 !.env.example

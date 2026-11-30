@@ -66,7 +66,7 @@ test('último registro fora de serviço vence a linha no mesmo lote, independent
   }
 });
 
-test('transferência G1 → rua → G2 com serviço GARAGEM não reaparece no mapa', () => {
+test('transferência G1 → rua → G2 fica oculta e retorno em linha à via reaparece no mapa', () => {
   // Pontos representativos dos pátios e da via entre eles; não são um trajeto medido.
   const path = [
     { latitude: -22.8765, longitude: -43.3684 }, // G1
@@ -81,6 +81,18 @@ test('transferência G1 → rua → G2 com serviço GARAGEM não reaparece no ma
     assert.equal(retained[0].linha, 'GARAGEM');
     assert.deepEqual(selectMapPositions(retained), []);
   }
+
+  // A linha pode ser alocada ainda em G2: o pátio continua ocultando o carro.
+  const allocatedInDepot = normalized(raw('MANOBRA', '371', 30_000, path[2]));
+  retained = mergePositions(retained, allocatedInDepot, now);
+  assert.equal(retained[0].foraServico, false);
+  assert.deepEqual(selectMapPositions(retained), []);
+
+  // Um GPS mais recente em linha na mesma via da manobra deve voltar ao mapa.
+  const backInService = normalized(raw('MANOBRA', '371', 0,
+    { ...path[1], velocidade: 10 }));
+  retained = mergePositions(retained, backInService, now);
+  assert.deepEqual(selectMapPositions(retained), backInService);
 });
 
 test('ônibus em linha na mesma via da manobra continua visível', () => {
