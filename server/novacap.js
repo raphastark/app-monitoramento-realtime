@@ -1,3 +1,5 @@
+import { isOutOfService } from '../shared/service.js';
+
 export const POSITION_MAX_AGE_MS = 5 * 60 * 1000;
 const ENDPOINT = 'https://apiproducao.ccomobility.com.br/api/v1/GpsRioonibus';
 
@@ -50,6 +52,7 @@ export function normalizePositions(positions, now) {
     byVehicle.set(id, {
       ordem: id,
       linha: typeof point.servico === 'string' ? point.servico.trim() : '',
+      foraServico: isOutOfService(point.servico),
       latitude, longitude,
       velocidade: finiteNumber(point.velocidade) && point.velocidade >= 0 ? point.velocidade : null,
       datahora: time,

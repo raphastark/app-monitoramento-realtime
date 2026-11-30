@@ -1,0 +1,13 @@
+# Arquivos locais que não participam da publicação do app.
+.claude/
+.git/
+.vercel/
+node_modules/
+dist/
+tests/
+k8s/
+Dockerfile
+nginx.conf
+.env
+.env.*
+!.env.example

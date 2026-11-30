@@ -64,7 +64,7 @@ export function fleetSeal({ fleetStatus, fleetTotal, fleetReferenceDate }) {
   return { tone: 'sem-dados', line1: 'Cadastro da frota · Carregando', line2: '—' };
 }
 
-export function panelNotices({ status, positions }) {
+export function panelNotices({ status, positions, tracked }) {
   if (status === 'error') {
     return [{
       tone: 'critico', title: 'GPS indisponível.',
@@ -75,6 +75,12 @@ export function panelNotices({ status, positions }) {
     return [{
       tone: 'sem-dados', title: 'Nenhuma posição nos últimos 5 minutos.',
       text: 'Ausência no mapa não significa que o veículo esteja fora de operação.',
+    }];
+  }
+  if (status === 'success' && tracked === 0) {
+    return [{
+      tone: 'sem-dados', title: 'Nenhum ônibus para exibir no mapa.',
+      text: 'Os registros recentes indicam serviço não operacional ou estão fora da área exibida, incluindo garagens.',
     }];
   }
   return [];
