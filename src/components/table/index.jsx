@@ -69,7 +69,7 @@ function Painel({ id, aberto }) {
         label: linha || 'Não informada',
     }));
     const legenda = selectedLinhas?.length ? selectedLinhas.map(selected => selected.value) : linhas;
-    const avisos = panelNotices({ status, positions: realtimeSPPO.length });
+    const avisos = panelNotices({ status, positions: realtimeSPPO.length, tracked: trackedSPPO.length });
     const manchete = headline({
         visible: visibleSPPO.length, tracked: trackedSPPO.length, fleetTotal, selectedCount: selectedLinhas?.length ?? 0,
     });

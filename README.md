@@ -19,11 +19,26 @@ O painel é um serviço de utilidade pública: posições, linhas e os campos ca
 - O navegador consulta `/api/sppo` ao abrir e repete 60 segundos após cada tentativa, sem sobreposição; nenhuma chamada BRT é feita pela interface.
 - O servidor consulta `GET https://apiproducao.ccomobility.com.br/api/v1/GpsRioonibus`, usando `Authorization: Bearer …`, `empresa=421` e os últimos cinco minutos em ISO 8601 UTC (`Z`). O navegador não define a empresa, o endereço ou o intervalo.
 - O intervalo da fornecedora seleciona por `datetime_envio`. Para mostrar a última posição real, o adaptador deduplica por `id_veiculo` e escolhe o maior `datetime`, mesmo se um ponto antigo chegar depois.
-- Pontos sem identificação/coordenadas válidas, mais antigos que cinco minutos ou mais de um minuto no futuro são descartados. Velocidade `null` e serviço vazio aparecem como “—”, sem inventar valores; velocidade zero continua sendo `0 km/h`.
+- Pontos sem identificação/coordenadas válidas, mais antigos que cinco minutos ou mais de um minuto no futuro são descartados. Velocidade `null` aparece como “—”; velocidade zero continua sendo `0 km/h` e, sozinha, não indica garagem.
+- Serviço `GARAGEM`, `MANUTENCAO`, `TREINO`, iniciado por `FORA DE OP`, ou explicitamente nulo/vazio fica fora do mapa, da contagem e da lista de linhas. O reconhecimento ignora caixa, acentos e espaços repetidos, seguindo os serviços não operacionais do `monitoramento-frota`. Campo de serviço ausente ou de tipo inválido continua desconhecido (“—”), sem presumir fora de serviço.
+- O significado de serviço vazio/nulo como **fora de serviço na API privada da Conecta** foi confirmado pelo responsável da Novacap em 30/11/2026. É uma regra operacional confirmada, não uma garantia escrita no manual: a página 2 do manual apenas informa que o serviço pode vir vazio. Não transfira essa interpretação automaticamente para outro fornecedor.
+- A API conserva a posição mais recente e sinaliza `foraServico`; o navegador primeiro atualiza o estado do veículo e depois filtra sua exibição. Assim, uma entrada em garagem substitui a posição anterior em linha e um ponto atrasado não faz o marcador reaparecer. O estado fora de serviço permanece durante falhas ou omissões até vencer a janela de cinco minutos, como as demais posições.
 - A credencial já restringe a consulta à Novacap. Não se aplica mais o filtro por prefixos `B51`/`C51`, que poderia ocultar identificadores válidos. O recorte geográfico do Rio existente no painel foi preservado.
 - A API tem timeout total de 15 segundos. Em HTTP 413, o servidor divide o intervalo, com limite mínimo de divisão, sem perder as fronteiras; outros erros aguardam o próximo ciclo. O limite de requisições da fornecedora não foi informado no manual e deve ser confirmado antes de aumentar a frequência ou o número de usuários.
 - Em falhas, o painel exibe um aviso e mantém somente posições ainda recentes, removendo as vencidas a cada dez segundos. O selo do GPS no cabeçalho mostra a hora da última consulta bem-sucedida e fica vermelho quando a fonte cai; cada popup mostra a hora efetiva do GPS em Brasília.
 - Chassi, ano, carroceria e tipo de veículo são enriquecidos pelo cadastro fixo descrito abaixo. `route_id`, `trip_id`, `shape_id`, sentido e direção são reservados na API GPS e não permitem inferir itinerário/viagem.
+
+### Garagens G1 e G2
+
+A Novacap utiliza pátios nos dois lados da Estrada Intendente Magalhães. Conforme descrição operacional do responsável em 30/11/2026, os ônibus passam primeiro pela G1 para abastecimento, lavagem e eventual oficina; depois podem estacionar na G1 ou sair à rua, fazer o retorno e entrar na G2. Estar fora do pátio durante essa transferência não significa atendimento de linha.
+
+O filtro por serviço vale em qualquer coordenada: com `GARAGEM`, o veículo permanece oculto também no trecho de rua e no retorno. As áreas de garagem existentes no polígono do Rio são preservadas, sem ampliar a exclusão para a via pública. Um veículo com linha informada dentro do pátio continua oculto; um veículo com linha informada na rua continua visível. Se a API mantiver uma linha durante a manobra, só os dados GPS atuais não permitem distingui-la de atendimento nesse mesmo trecho. Não há bloqueio por velocidade, tempo de parada ou distância arbitrária da garagem, nem integração Jaé nesta alteração.
+
+### ZxBus: referência para uma etapa futura
+
+A documentação da API cliente da Zirix foi revisada em 30/11/2026, sem ativar consultas no realtime. O `POST /zxbus/status` com corpo `[]` retorna o último estado de todos os veículos do escopo, inclusive registros antigos; não é uma janela de posições recentes. Uma futura redundância deve conferir a idade por `EventDate` (último evento GPS), sem substituir esse horário por `UpdateDate` (atualização do registro), e restringir a resposta ao cadastro da frota de ônibus. Os cinco registros auxiliares da amostra fornecida pelo responsável ficam fora desse cadastro.
+
+`IsGarage` informa presença dentro de uma garagem cadastrada; sozinho, não identifica a transferência G1 → G2 pela rua. O manual documenta `EventCode` 30 como fora de operação, 15 como deslocamento (garagem/fora da rota planejada) e 5001 como parada fora de terminal/garagem. Esses estados precisam ser avaliados junto do horário e da operação observada; parada ou linha preenchida não bastam para confirmar atendimento. A Conecta permanece a referência de alocação de linha usada pelos monitoradores. A regra de serviço vazio da Conecta não deve ser aplicada ao `LineNumber` da Zirix sem evidência específica.
 
 ## Cadastro fixo da frota
 
@@ -31,7 +46,7 @@ O painel é um serviço de utilidade pública: posições, linhas e os campos ca
 
 O cadastro é fixo e deve ser atualizado somente quando a composição ou os dados da frota mudarem. O app não lê o Google Sheets e não há sincronização periódica com o Drive: atualizar a planilha não muda o painel. Para levar a mudança ao app, gere o JSON de novo a partir da planilha, substitua a variável e faça um novo deployment de produção. O campo `referenceDate` identifica a data do cadastro; não é um horário de GPS e não define se um veículo está operando.
 
-O painel separa **frota cadastrada** de **veículos no mapa**, que dependem de GPS válido com até cinco minutos e do recorte geográfico herdado, incluindo exclusão de áreas de garagem. Ausência no mapa não significa exclusão da frota nem prova de que o veículo esteja fora de operação. A integração com a fornecedora de redundância Zirix fica para uma etapa futura; nenhuma consulta a ela é feita nesta versão.
+O painel separa **frota cadastrada** de **veículos no mapa**, que dependem de GPS válido com até cinco minutos, do filtro de serviço e do recorte geográfico herdado, incluindo exclusão de áreas de garagem. Ausência no mapa não significa exclusão da frota nem prova de que o veículo esteja fora de operação. A integração com a fornecedora de redundância Zirix fica para uma etapa futura; nenhuma consulta a ela é feita nesta versão.
 
 Exemplo inteiramente fictício da estrutura:
 

@@ -58,3 +58,13 @@ test('manchete: fração da frota, das linhas filtradas ou só o número', () =>
   assert.equal(headline({ visible: 30, tracked: 69, fleetTotal: null, selectedCount: 2 }).note, 'Nas 2 linhas selecionadas');
   assert.equal(headline({ visible: 69, tracked: 69, fleetTotal: null, selectedCount: 0 }).of, null);
 });
+
+test('distingue ausência de GPS de posições excluídas por serviço ou área', () => {
+  const notices = panelNotices({ status: 'success', positions: 12, tracked: 0 });
+  assert.equal(notices[0].title, 'Nenhum ônibus para exibir no mapa.');
+  assert.match(notices[0].text, /serviço não operacional/);
+  assert.deepEqual(panelNotices({ status: 'success', positions: 12, tracked: 2 }), []);
+  assert.equal(panelNotices({ status: 'success', positions: 0, tracked: 0 })[0].title,
+    'Nenhuma posição nos últimos 5 minutos.');
+  assert.equal(panelNotices({ status: 'error', positions: 12, tracked: 0 })[0].tone, 'critico');
+});

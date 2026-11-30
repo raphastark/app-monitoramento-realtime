@@ -14,7 +14,7 @@ const point = {
 
 test('normaliza o contrato do manual sem depender de prefixo B51/C51', () => {
   assert.deepEqual(normalizePositions([point], now), [{
-    ordem: 'VEICULO-EXEMPLO', linha: '', latitude: -22.9, longitude: -43.2,
+    ordem: 'VEICULO-EXEMPLO', linha: '', foraServico: true, latitude: -22.9, longitude: -43.2,
     velocidade: 15, datahora: Date.parse(point.datetime),
   }]);
 });
