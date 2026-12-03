@@ -32,6 +32,6 @@ The UI follows the Novacap design system. `src/styles/novacap.css` is a copy of 
 - Preserve newest GPS position per vehicle, including when older positions arrive later or intervals overlap.
 - Do not reintroduce fleet-prefix filtering: the credential restricts the company.
 - The dashboard is a public-utility service: vehicle positions, lines and the allowed fleet fields are public by the owner's decision (2026-11-28), as on the SMTR panel and in apps like Moovit. The production domain stays open on purpose; Vercel's Standard Protection (login only on previews and deployment URLs) is intended, so do not flag the public production URL or propose protecting it. What stays private is the GPSConecta credential, which never reaches the browser, and the source spreadsheet columns that are not returned (plates, permits, licensing). `/api/sppo` keeps `private, no-store` so no cache serves stale positions.
-- Production is on Vercel, Node 24. Legacy Docker/nginx/Kubernetes configuration does not serve the new API handler.
+- Production is on Vercel, Node 24. Vercel is the only deployment channel; the inherited Docker/nginx/Kubernetes/GKE files were removed.
 
 See README.md for secret setup and the required live validation before production activation.

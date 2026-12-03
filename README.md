@@ -91,7 +91,7 @@ Configure uma credencial de desenvolvimento no ambiente **Development** ou no ar
 
 Os testes automatizados usam dados e credenciais sintéticos, sem acessar a fornecedora. Cobrem normalização, duplicação, dados ausentes, atrasos, janelas UTC, HTTP 413, erros, timeout, isolamento do token, vínculo cadastral, correção Euro VI e limitação dos campos retornados. A validação de autenticação, latência e frota real exige um preview com a credencial completa.
 
-O Docker/nginx e o workflow Kubernetes herdados não executam as funções serverless. Esta integração usa a hospedagem Vercel do fork.
+A Vercel é o único canal de publicação. Os arquivos Docker, Nginx, Kubernetes e o workflow GKE herdados do projeto original foram removidos.
 
 ## Origem
 
