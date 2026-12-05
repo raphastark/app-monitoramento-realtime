@@ -16,7 +16,7 @@ O painel é um serviço de utilidade pública: posições, linhas e os campos ca
 
 ## Funcionamento
 
-- O navegador consulta `/api/sppo` ao abrir e repete 60 segundos após cada tentativa, sem sobreposição; nenhuma chamada BRT é feita pela interface.
+- O navegador consulta `/api/sppo` ao abrir e repete 60 segundos após cada tentativa, sem sobreposição; o código BRT herdado do projeto original foi removido.
 - O servidor consulta `GET https://apiproducao.ccomobility.com.br/api/v1/GpsRioonibus`, usando `Authorization: Bearer …`, `empresa=421` e os últimos cinco minutos em ISO 8601 UTC (`Z`). O navegador não define a empresa, o endereço ou o intervalo.
 - O intervalo da fornecedora seleciona por `datetime_envio`. Para mostrar a última posição real, o adaptador deduplica por `id_veiculo` e escolhe o maior `datetime`, mesmo se um ponto antigo chegar depois.
 - Pontos sem identificação/coordenadas válidas, mais antigos que cinco minutos ou mais de um minuto no futuro são descartados. Velocidade `null` aparece como “—”; velocidade zero continua sendo `0 km/h` e, sozinha, não indica garagem.
@@ -91,7 +91,7 @@ Configure uma credencial de desenvolvimento no ambiente **Development** ou no ar
 
 Os testes automatizados usam dados e credenciais sintéticos, sem acessar a fornecedora. Cobrem normalização, duplicação, dados ausentes, atrasos, janelas UTC, HTTP 413, erros, timeout, isolamento do token, vínculo cadastral, correção Euro VI e limitação dos campos retornados. A validação de autenticação, latência e frota real exige um preview com a credencial completa.
 
-O Docker/nginx e o workflow Kubernetes herdados não executam as funções serverless. Esta integração usa a hospedagem Vercel do fork.
+A Vercel é o único canal de publicação. Os arquivos Docker, Nginx, Kubernetes e o workflow GKE herdados do projeto original foram removidos.
 
 ## Origem
 
