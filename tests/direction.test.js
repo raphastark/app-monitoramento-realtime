@@ -37,6 +37,18 @@ test('inversão na rua de mão dupla: vale o último trecho, não o avanço acum
   assert.deepEqual(inferirSentido(trajeto, longa), { direcao: 1, destino: 'Sul', rumo: 180 });
 });
 
+test('inversão em passos curtos (trânsito lento ou GPS frequente) também interrompe o avanço', () => {
+  const dupla = sentidos(ruaNorte, ruaSul);
+  // Posição a `m` metros ao norte de -22.895 na rua de mão dupla.
+  const em = metros => metros.map(m => [-22.895 + m / 110574, LON]);
+  // Ida 400 m em passos longos, volta 120 m em seis passos de 20 m: agora vai para o sul.
+  assert.equal(inferirSentido(em([0, 200, 400, 380, 360, 340, 320, 300, 280]), dupla)?.direcao, 1);
+  // Volta 200 m devagar (dez passos de 20 m), depois ida 100 m num passo: agora vai para o norte.
+  assert.equal(inferirSentido(em([400, 380, 360, 340, 320, 300, 280, 260, 240, 220, 200, 300]), dupla)?.direcao, 0);
+  // Tremido de GPS (±10 m) no meio de um avanço não é inversão.
+  assert.equal(inferirSentido(em([0, 100, 200, 190, 200, 300]), dupla)?.direcao, 0);
+});
+
 test('parado ou quase parado na rua de mão dupla fica sem sentido', () => {
   const dupla = sentidos(ruaNorte, ruaSul);
   assert.equal(inferirSentido([[-22.895, LON]], dupla), null);
