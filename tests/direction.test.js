@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { inferirSentido, prepararTracado, projetar, rotuloSentido } from '../shared/direction.js';
+import { addDirections } from '../server/direction.js';
+import { ITINERARIOS } from '../shared/itinerarios.js';
+import { LINE_COLORS, lineStyle } from '../src/components/lines.js';
+
+// Rua fictícia de mão dupla no sentido norte-sul (~2,2 km), e uma paralela ~510 m a leste.
+const LON = -43.3;
+const ruaNorte = [[-22.90, LON], [-22.89, LON], [-22.88, LON]];
+const ruaSul = ruaNorte.slice().reverse();
+const paralelaSul = ruaSul.map(([lat, lon]) => [lat, lon + 0.005]);
+const sentidos = (ida, volta) => [
+  { direcao: 0, destino: 'Norte', tracado: prepararTracado(ida) },
+  { direcao: 1, destino: 'Sul', tracado: prepararTracado(volta) },
+];
+const andando = (de, ate, passos = 5) => Array.from({ length: passos + 1 }, (_, i) => [de + (ate - de) * i / passos, LON + 0.0001]);
+
+test('projeção dá distância, posição ao longo e rumo do trecho', () => {
+  const tracado = prepararTracado(ruaNorte);
+  const proj = projetar(tracado, [-22.89, LON + 0.0003]);
+  assert.ok(Math.abs(proj.distancia - 31) < 2, `${proj.distancia}`);
+  assert.ok(Math.abs(proj.ao_longo - 1112) < 5, `${proj.ao_longo}`);
+  assert.equal(Math.round(proj.rumo), 0);
+});
+
+test('mesma rua nos dois sentidos: o avanço ao longo do traçado decide', () => {
+  const dupla = sentidos(ruaNorte, ruaSul);
+  assert.deepEqual(inferirSentido(andando(-22.897, -22.893), dupla), { direcao: 0, destino: 'Norte', rumo: 0 });
+  assert.deepEqual(inferirSentido(andando(-22.893, -22.897), dupla), { direcao: 1, destino: 'Sul', rumo: 180 });
+});
+
+test('parado ou quase parado na rua de mão dupla fica sem sentido', () => {
+  const dupla = sentidos(ruaNorte, ruaSul);
+  assert.equal(inferirSentido([[-22.895, LON]], dupla), null);
+  assert.equal(inferirSentido(andando(-22.8950, -22.8948), dupla), null);
+});
+
+test('ruas diferentes: parado perto de um traçado e longe do outro basta', () => {
+  const binario = sentidos(ruaNorte, paralelaSul);
+  assert.equal(inferirSentido([[-22.895, LON]], binario).direcao, 0);
+  assert.equal(inferirSentido([[-22.895, LON + 0.005]], binario).direcao, 1);
+  // Andando para trás no único traçado próximo: contradiz o sentido, não afirma nada.
+  assert.equal(inferirSentido(andando(-22.893, -22.897), binario), null);
+});
+
+test('fora do itinerário não há sentido', () => {
+  assert.equal(inferirSentido([[-22.895, LON + 0.02]], sentidos(ruaNorte, ruaSul)), null);
+  assert.equal(inferirSentido([], sentidos(ruaNorte, ruaSul)), null);
+  assert.equal(inferirSentido([[-22.895, LON]], []), null);
+});
+
+test('rótulo de ida e volta segue o direction_id do GTFS', () => {
+  assert.equal(rotuloSentido(0), 'Ida');
+  assert.equal(rotuloSentido(1), 'Volta');
+  assert.equal(rotuloSentido(null), null);
+});
+
+const itinerarios = {
+  '999': { nome: 'Teste', sentidos: [
+    { direcao: 0, destino: 'Norte', pontos: ruaNorte },
+    { direcao: 1, destino: 'Sul', pontos: ruaSul },
+  ] },
+};
+const ponto = (minuto, lat, servico = '999') => ({
+  id_veiculo: 'B1', servico, latitude: lat, longitude: LON, datetime: `2026-12-05T12:0${minuto}:00Z`,
+});
+const veiculo = (lat, linha = '999', extra = {}) => ({
+  ordem: 'B1', linha, foraServico: false, latitude: lat, longitude: LON, velocidade: 20,
+  datahora: Date.parse('2026-12-05T12:04:00Z'), ...extra,
+});
+
+test('API: usa os pontos da janela na mesma linha, até a posição atual', () => {
+  const brutos = [ponto(1, -22.897), ponto(2, -22.896), ponto(3, -22.895), ponto(4, -22.894)];
+  assert.equal(addDirections([veiculo(-22.894)], brutos, itinerarios)[0].sentido.direcao, 0);
+  // Pontos de outra linha (antes de trocar de serviço) não entram no trajeto.
+  const trocou = [ponto(1, -22.890, '888'), ponto(2, -22.891, '888'), ponto(4, -22.894)];
+  assert.equal(addDirections([veiculo(-22.894)], trocou, itinerarios)[0].sentido, null);
+  // Linha com caixa/espaços diferentes ainda é a mesma.
+  assert.equal(addDirections([veiculo(-22.894, ' 999 ')], brutos.map(p => ({ ...p, servico: '999 ' })), itinerarios)[0].sentido.direcao, 0);
+});
+
+test('API: fora de serviço, linha vazia ou sem itinerário ficam sem sentido', () => {
+  const brutos = [ponto(1, -22.897), ponto(4, -22.894)];
+  assert.equal(addDirections([veiculo(-22.894, 'GARAGEM', { foraServico: true })], brutos, itinerarios)[0].sentido, null);
+  assert.equal(addDirections([veiculo(-22.894, '')], brutos, itinerarios)[0].sentido, null);
+  assert.equal(addDirections([veiculo(-22.894, '777')], brutos, itinerarios)[0].sentido, null);
+});
+
+test('itinerários gerados: toda linha colorida tem ida e volta', () => {
+  for (const base of Object.keys(LINE_COLORS)) assert.ok(ITINERARIOS[base], `linha ${base} sem itinerário`);
+  for (const [linha, { sentidos: lista }] of Object.entries(ITINERARIOS)) {
+    assert.ok(LINE_COLORS[lineStyle(linha).base], `${linha} fora da tabela de cores`);
+    assert.deepEqual(lista.map(s => s.direcao), [0, 1], linha);
+    for (const s of lista) {
+      assert.ok(s.destino, `${linha} sem destino`);
+      assert.ok(!/[[\]]/.test(s.destino), `${linha}: shape alternativo (${s.destino}) no lugar do regular`);
+      assert.ok(s.pontos.length >= 2);
+      assert.ok(s.pontos.every(([lat, lon]) => lat > -23.1 && lat < -22.7 && lon > -43.8 && lon < -43.1), linha);
+    }
+  }
+});

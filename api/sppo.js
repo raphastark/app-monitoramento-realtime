@@ -1,5 +1,6 @@
 import { fetchNovacapPositions, normalizePositions, POSITION_MAX_AGE_MS } from '../server/novacap.js';
 import { enrichPositions, readFleetCatalog } from '../server/fleet.js';
+import { addDirections } from '../server/direction.js';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
@@ -19,8 +20,15 @@ export default async function handler(req, res) {
       signal: AbortSignal.timeout(15000),
     });
     const fleet = readFleetCatalog(process.env.NOVACAP_FLEET_JSON);
+    let veiculos = normalizePositions(positions, end);
+    try {
+      veiculos = addDirections(veiculos, positions);
+    } catch {
+      // Sentido é estimativa auxiliar: uma falha nele não pode derrubar o GPS.
+      veiculos = veiculos.map(veiculo => ({ ...veiculo, sentido: null }));
+    }
     return res.status(200).json({
-      veiculos: enrichPositions(normalizePositions(positions, end), fleet),
+      veiculos: enrichPositions(veiculos, fleet),
       consultadoEm: new Date(end).toISOString(),
       cadastroFrota: {
         status: fleet.status,

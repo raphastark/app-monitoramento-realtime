@@ -152,11 +152,22 @@
 .nv-pilula-icone .nv-pilula {
   width: 100%;
 }
+/* Seta de sentido: para onde o ônibus segue no itinerário. */
+.nv-pilula__seta {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-left: 2px;
+  fill: currentColor;
+}
 /* Variante (SV, SP…): cor da linha-mãe, vazada. */
 .nv-pilula--variant {
   border-width: 2px;
   background: var(--color-surface);
   color: var(--color-text);
+}
+.nv-pilula--variant .nv-pilula__seta {
+  fill: var(--cor-linha);
 }
 .nv-pilula--garage {
   border-color: var(--color-muted);
@@ -173,6 +184,59 @@
   align-items: center;
   gap: 6px;
   white-space: nowrap;
+}
+
+/* ═══ Itinerário (uma linha por vez, sob demanda) ═══ */
+.itinerario-grupo {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.itinerario-grupo:first-of-type {
+  margin-top: 4px;
+}
+.itinerario-rotulo {
+  font-size: var(--text-sm);
+  color: var(--color-text-3);
+}
+.itinerario-grupo .nv-seg {
+  align-self: start;
+  justify-self: start;
+}
+.itinerario-grupo .nv-seg__opcao {
+  padding: 6px 10px;
+}
+.itinerario-legenda {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.itinerario-legenda li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.itinerario-amostra {
+  flex: none;
+  width: 28px;
+  height: 8px;
+}
+.itinerario-fonte {
+  margin: 12px 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+.itinerario-seta {
+  background: none;
+  border: 0;
+}
+.itinerario-seta svg {
+  display: block;
+  width: 14px;
+  height: 14px;
 }
 
 /* ═══ Leaflet no padrão do design system: borda de 1px, sem sombra ═══ */

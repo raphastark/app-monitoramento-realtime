@@ -33,17 +33,28 @@ export function lineDescription(style) {
   return `Linha ${style.label}`;
 }
 
-export function pillWidth(label) {
-  return Math.max(22, 10 + 6 * label.length);
+// A seta de sentido ocupa 11 px a mais na pílula.
+export const ARROW_WIDTH = 11;
+export function pillWidth(label, withArrow = false) {
+  return Math.max(22, 10 + 6 * label.length) + (withArrow ? ARROW_WIDTH : 0);
+}
+
+// Rumo (graus, 0 = norte) arredondado a 15°: poucos ícones distintos para reaproveitar.
+export function arrowAngle(rumo) {
+  return Number.isFinite(rumo) ? (Math.round(rumo / 15) * 15) % 360 : null;
 }
 
 const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapeHtml = text => text.replace(/[&<>"']/g, char => HTML_ESCAPES[char]);
 
 // HTML do ícone do Leaflet. O serviço vem da API externa: sempre escapado.
-export function pillHtml(style) {
+// Com sentido identificado, uma seta aponta para onde o ônibus segue no itinerário.
+export function pillHtml(style, rumo = null) {
   const color = style.color ?? 'transparent';
-  return `<span class="nv-pilula nv-pilula--${style.kind}" style="--cor-linha:${color}">${escapeHtml(style.label)}</span>`;
+  const angle = arrowAngle(rumo);
+  const arrow = angle === null ? ''
+    : `<svg class="nv-pilula__seta" viewBox="0 0 10 10" aria-hidden="true" style="transform:rotate(${angle}deg)"><path d="M5 0.5 9 9.5 5 7.2 1 9.5Z"/></svg>`;
+  return `<span class="nv-pilula nv-pilula--${style.kind}" style="--cor-linha:${color}">${escapeHtml(style.label)}${arrow}</span>`;
 }
 
 // Mais veículos primeiro; garagem e linha não informada sempre por último.

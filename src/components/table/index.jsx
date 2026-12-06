@@ -5,7 +5,9 @@ import { GPSContext } from "../../hooks/getGPS"
 import Select from 'react-select';
 import LinePill from "../LinePill";
 import { lineStyle, sortLines } from "../lines";
-import { headline, panelNotices } from "../panelStatus";
+import { formatReferenceDate, headline, panelNotices } from "../panelStatus";
+import { MODOS, MODO_PADRAO, direcoesDoModo, itineraryInfo, itineraryKey, pathStyle, selectableLines } from "../itinerary";
+import { FONTE_ITINERARIOS } from "../../../shared/itinerariosIndice";
 
 function countLinhas(data) {
     const linhaCounts = Object.create(null);
@@ -55,6 +57,82 @@ const selectStyles = {
     }),
     noOptionsMessage: base => ({ ...base, color: 'var(--color-muted)' }),
 };
+
+// Amostra do traço no mapa: cor e padrão (cheio ou tracejado) juntos identificam o sentido.
+function AmostraTraco({ linha, direcao }) {
+    const estilo = pathStyle(linha, direcao);
+    return (
+        <svg className="itinerario-amostra" viewBox="0 0 28 8" aria-hidden="true">
+            <line x1="2" y1="4" x2="26" y2="4" stroke={estilo.color} strokeWidth={Math.min(estilo.weight, 5)}
+                strokeDasharray={estilo.dashArray ? '6 4' : undefined} strokeLinecap={estilo.dashArray ? 'butt' : 'round'} />
+        </svg>
+    );
+}
+
+// Só aparece com linha selecionada: escolher a linha (uma por vez) e o sentido. Padrão: não mostrar.
+function CartaoItinerario() {
+    const { selectedLinhas, itinerario, setItinerario } = useContext(MovingMarkerContext)
+    const linhas = selectableLines(selectedLinhas);
+    if (!linhas.length) return null;
+    const { linha, modo } = itinerario;
+    const info = itineraryInfo(linha);
+    return (
+        <section className="nv-card nv-card--compacto" aria-labelledby="itinerario-titulo">
+            <div className="nv-card__topo">
+                <h2 className="nv-card__titulo" id="itinerario-titulo">Itinerário</h2>
+                {info && <span className="nv-card__meta">{info.nome}</span>}
+            </div>
+            {linhas.length > 1 && (
+                <div className="itinerario-grupo" role="group" aria-label="Linha do itinerário">
+                    <span className="itinerario-rotulo">Linha</span>
+                    <div className="nv-seg">
+                        {linhas.map(opcao => (
+                            <button
+                                key={opcao}
+                                type="button"
+                                className="nv-seg__opcao"
+                                aria-pressed={itineraryKey(opcao) === itineraryKey(linha)}
+                                onClick={() => setItinerario(atual => ({ ...atual, linha: opcao }))}
+                            >
+                                <LinePill linha={opcao} />
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
+            <div className="itinerario-grupo" role="group" aria-label={`Sentido do itinerário da linha ${linha}`}>
+                {linhas.length > 1 && <span className="itinerario-rotulo">Sentido</span>}
+                <div className="nv-seg">
+                    {MODOS.map(opcao => (
+                        <button
+                            key={opcao.value}
+                            type="button"
+                            className="nv-seg__opcao"
+                            aria-pressed={modo === opcao.value}
+                            onClick={() => setItinerario(atual => ({ ...atual, linha, modo: opcao.value }))}
+                        >
+                            {opcao.label}
+                        </button>
+                    ))}
+                </div>
+            </div>
+            {modo !== MODO_PADRAO && info && (
+                <ul className="itinerario-legenda">
+                    {direcoesDoModo(modo).map(direcao => (
+                        <li key={direcao}>
+                            <AmostraTraco linha={linha} direcao={direcao} />
+                            <span><strong>{direcao === 0 ? 'Ida' : 'Volta'}</strong>, para {info.destinos[direcao] ?? '—'}</span>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            <p className="itinerario-fonte">
+                Itinerário regular do GTFS da SMTR, vigente desde <span className="nv-mono">{formatReferenceDate(FONTE_ITINERARIOS.feedDe)}</span>.
+                {' '}O sentido dos ônibus é estimado pelo trajeto do GPS sobre ele.
+            </p>
+        </section>
+    );
+}
 
 function Painel({ id, aberto }) {
     const {trackedSPPO, visibleSPPO, selectedLinhas, setSelectedLinhas} = useContext(MovingMarkerContext)
@@ -132,6 +210,8 @@ function Painel({ id, aberto }) {
                     <p className="painel-vazio">—</p>
                 )}
             </section>
+
+            <CartaoItinerario />
         </aside>
     )
 }

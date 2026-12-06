@@ -3,6 +3,7 @@ import { useContext, useLayoutEffect, useState } from "react"
 import './App.css'
 import { MovingMarkerContext } from "./hooks/getMovingMarkers"
 import BusMarkerSPPO from "./components/MovingMarkerSPPO"
+import Itinerario from "./components/Itinerario"
 import Painel from "./components/table"
 import Cabecalho from "./components/header"
 import { AREA_DAS_LINHAS, margensDoEnquadramento } from "./components/mapView"
@@ -25,7 +26,7 @@ function EnquadramentoInicial() {
 }
 
 function App() {
-  const { visibleSPPO } = useContext(MovingMarkerContext)
+  const { visibleSPPO, itinerarioVisivel } = useContext(MovingMarkerContext)
   const [painelAberto, setPainelAberto] = useState(false);
 
   return (
@@ -44,6 +45,7 @@ function App() {
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         />
+        {itinerarioVisivel && <Itinerario linha={itinerarioVisivel.linha} modo={itinerarioVisivel.modo} />}
         <LayerGroup>
           {visibleSPPO.map(e => (
             <BusMarkerSPPO key={e.ordem} id={e.ordem} data={e} />

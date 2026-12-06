@@ -1,0 +1,48 @@
+import { inferirSentido, prepararTracado } from '../shared/direction.js';
+import { ITINERARIOS } from '../shared/itinerarios.js';
+
+const preparados = new Map();
+function sentidosDaLinha(linha, itinerarios) {
+  const chave = linha.trim().toUpperCase();
+  const itinerario = itinerarios[chave];
+  if (!itinerario) return [];
+  let lista = itinerarios === ITINERARIOS ? preparados.get(chave) : undefined;
+  if (!lista) {
+    lista = itinerario.sentidos.map(({ direcao, destino, pontos }) => ({
+      direcao, destino, tracado: prepararTracado(pontos),
+    }));
+    if (itinerarios === ITINERARIOS) preparados.set(chave, lista);
+  }
+  return lista;
+}
+
+const mesmaLinha = (servico, linha) => typeof servico === 'string'
+  && servico.trim().toUpperCase() === linha.trim().toUpperCase();
+
+// Acrescenta `sentido` ({ direcao, destino, rumo } ou null) às posições normalizadas,
+// usando todos os pontos da janela de cada veículo, na mesma linha da posição atual.
+export function addDirections(vehicles, rawPositions, itinerarios = ITINERARIOS) {
+  const trajetos = new Map();
+  for (const point of rawPositions) {
+    if (!point || typeof point !== 'object' || typeof point.id_veiculo !== 'string') continue;
+    const { latitude, longitude } = point;
+    const time = typeof point.datetime === 'string' ? Date.parse(point.datetime) : NaN;
+    if (!Number.isFinite(time) || !Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
+    const id = point.id_veiculo.trim();
+    const lista = trajetos.get(id) ?? [];
+    trajetos.set(id, lista);
+    lista.push({ time, servico: point.servico, latLon: [latitude, longitude] });
+  }
+  return vehicles.map(vehicle => {
+    if (vehicle.foraServico || !vehicle.linha) return { ...vehicle, sentido: null };
+    const sentidos = sentidosDaLinha(vehicle.linha, itinerarios);
+    if (!sentidos.length) return { ...vehicle, sentido: null };
+    const porHora = new Map();
+    for (const ponto of trajetos.get(vehicle.ordem) ?? []) {
+      if (ponto.time <= vehicle.datahora && mesmaLinha(ponto.servico, vehicle.linha)) porHora.set(ponto.time, ponto.latLon);
+    }
+    porHora.set(vehicle.datahora, [vehicle.latitude, vehicle.longitude]);
+    const trajeto = [...porHora].sort((a, b) => a[0] - b[0]).map(([, latLon]) => latLon);
+    return { ...vehicle, sentido: inferirSentido(trajeto, sentidos) };
+  });
+}
