@@ -120,6 +120,24 @@ export function inferirSentido(trajeto, sentidos) {
   };
 }
 
+// Junta o sentido informado pela fornecedora (direcao 0/1, ou null) com a estimativa pelo
+// traçado. O informado chega minutos atrasado e erra logo depois do retorno no ponto final;
+// a estimativa erra no terminal, presa à viagem que acabou. Por isso, quando os dois existem
+// e discordam, o sentido fica desconhecido. Com só um deles, vale o que houver.
+// sentidos: os mesmos de inferirSentido; posicao: [lat, lon] atual, para o rumo da seta.
+export function combinarSentido(estimado, informado, sentidos, posicao) {
+  if (informado !== 0 && informado !== 1) return estimado;
+  if (estimado) return estimado.direcao === informado ? estimado : null;
+  const sentido = sentidos.find(s => s.direcao === informado);
+  const proj = sentido && posicao ? projetar(sentido.tracado, posicao) : null;
+  return {
+    direcao: informado,
+    destino: sentido?.destino ?? null,
+    // Sem estar sobre o traçado, não há como apontar a seta.
+    rumo: proj && proj.distancia <= PERTO_M ? Math.round(proj.rumo) : null,
+  };
+}
+
 export function rotuloSentido(direcao) {
   if (direcao === 0) return 'Ida';
   if (direcao === 1) return 'Volta';
