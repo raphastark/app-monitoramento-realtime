@@ -54,17 +54,18 @@ export function projetar(tracado, latLon) {
 export const RUIDO_M = 30;
 
 // Avanço ao longo do traçado no movimento mais recente e ininterrupto.
-// Percorre o trajeto do ponto atual para trás. O sentido do trecho recente se firma
-// quando o deslocamento acumulado passa de RUIDO_M; a partir daí, um deslocamento
-// contrário acumulado (em um passo ou em vários curtos) acima de RUIDO_M é a inversão
-// (retorno no ponto final) e encerra a conta, sem somar nada de antes dela. Também
-// encerra num ponto longe do traçado ou num salto maior que o deslocamento real
-// (o traçado passa duas vezes perto do mesmo lugar).
+// Percorre o trajeto do ponto atual para trás, medindo quanto o veículo andou de cada
+// ponto até agora. O sentido do trecho recente se firma quando esse deslocamento passa
+// de RUIDO_M. Recuar mais de RUIDO_M em relação ao ponto mais distante já alcançado
+// nesse sentido é a inversão (retorno no ponto final) e encerra a conta. Medir contra o
+// extremo, e não passo a passo, faz paradas (passo zero) e tremidos curtos não apagarem
+// um recuo lento. Também encerra num ponto longe do traçado ou num salto maior que o
+// deslocamento real (o traçado passa duas vezes perto do mesmo lugar).
 function avanco(tracado, trajeto) {
   const projecoes = trajeto.map(ponto => ({ ponto, proj: projetar(tracado, ponto) }));
-  let total = 0;
+  let ate = 0; // deslocamento do ponto examinado até a posição atual, ao longo do traçado
   let sinal = 0;
-  let contrario = 0;
+  let extremo = 0; // maior deslocamento no sentido recente
   for (let i = projecoes.length - 1; i > 0; i--) {
     const atual = projecoes[i];
     const anterior = projecoes[i - 1];
@@ -73,19 +74,15 @@ function avanco(tracado, trajeto) {
     const [x0, y0] = tracado.xy(anterior.ponto);
     const [x1, y1] = tracado.xy(atual.ponto);
     if (Math.abs(passo) > 2 * Math.hypot(x1 - x0, y1 - y0) + 50) break;
+    ate += passo;
     if (!sinal) {
-      total += passo;
-      if (Math.abs(total) >= RUIDO_M) sinal = Math.sign(total);
-    } else if (Math.sign(passo) === -sinal) {
-      contrario += passo;
-      if (Math.abs(contrario) >= RUIDO_M) break;
-    } else {
-      // Voltou ao sentido recente: o recuo curto era tremido do GPS.
-      total += contrario + passo;
-      contrario = 0;
+      if (Math.abs(ate) >= RUIDO_M) { sinal = Math.sign(ate); extremo = Math.abs(ate); }
+      continue;
     }
+    if (sinal * ate <= extremo - RUIDO_M) break;
+    extremo = Math.max(extremo, sinal * ate);
   }
-  return total;
+  return sinal ? sinal * extremo : ate;
 }
 
 // trajeto: [[lat, lon], ...] em ordem de hora do GPS, o último é a posição atual.

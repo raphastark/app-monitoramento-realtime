@@ -45,6 +45,12 @@ test('inversão em passos curtos (trânsito lento ou GPS frequente) também inte
   assert.equal(inferirSentido(em([0, 200, 400, 380, 360, 340, 320, 300, 280]), dupla)?.direcao, 1);
   // Volta 200 m devagar (dez passos de 20 m), depois ida 100 m num passo: agora vai para o norte.
   assert.equal(inferirSentido(em([400, 380, 360, 340, 320, 300, 280, 260, 240, 220, 200, 300]), dupla)?.direcao, 0);
+  // Anda e para: pontos repetidos entre os passos curtos não apagam o recuo.
+  const andaEPara = [400]; for (let m = 400; m > 200; m -= 20) andaEPara.push(m - 20, m - 20);
+  assert.equal(inferirSentido(em([...andaEPara, 300]), dupla)?.direcao, 0);
+  // Recuo lento com tremido de +2 m entre os passos também é recuo.
+  const tremido = [400]; for (let m = 400; m > 220; m -= 18) tremido.push(m - 20, m - 18);
+  assert.equal(inferirSentido(em([...tremido, 300]), dupla)?.direcao, 0);
   // Tremido de GPS (±10 m) no meio de um avanço não é inversão.
   assert.equal(inferirSentido(em([0, 100, 200, 190, 200, 300]), dupla)?.direcao, 0);
 });
