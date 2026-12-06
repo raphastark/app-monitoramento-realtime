@@ -24,7 +24,7 @@ const mesmaLinha = (servico, linha) => typeof servico === 'string'
 // usando os pontos de GPS de cada veículo na mesma linha da posição atual. A consulta
 // à fornecedora é por hora de envio e pode trazer posições antigas entregues com atraso:
 // como em normalizePositions, só valem pontos com hora do GPS nos últimos cinco minutos
-// antes de `now` (a mesma referência da normalização).
+// antes de `now`, com até um minuto de relógio adiantado (os mesmos limites da normalização).
 export function addDirections(vehicles, rawPositions, { now, itinerarios = ITINERARIOS } = {}) {
   if (!Number.isFinite(now)) throw new TypeError('addDirections precisa de now');
   const corte = now - POSITION_MAX_AGE_MS;
@@ -33,7 +33,8 @@ export function addDirections(vehicles, rawPositions, { now, itinerarios = ITINE
     if (!point || typeof point !== 'object' || typeof point.id_veiculo !== 'string') continue;
     const { latitude, longitude } = point;
     const time = typeof point.datetime === 'string' ? Date.parse(point.datetime) : NaN;
-    if (!Number.isFinite(time) || time < corte || !Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
+    if (!Number.isFinite(time) || time < corte || time > now + 60000) continue;
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
     const id = point.id_veiculo.trim();
     const lista = trajetos.get(id) ?? [];
     trajetos.set(id, lista);

@@ -30,6 +30,13 @@ test('mesma rua nos dois sentidos: o avanço ao longo do traçado decide', () =>
   assert.deepEqual(inferirSentido(andando(-22.893, -22.897), dupla), { direcao: 1, destino: 'Sul', rumo: 180 });
 });
 
+test('inversão na rua de mão dupla: vale o último trecho, não o avanço acumulado', () => {
+  // Sobe ~900 m para o norte e volta ~220 m para o sul: o ônibus agora segue para o sul.
+  const longa = sentidos([...ruaNorte, [-22.87, LON]], [[-22.87, LON], ...ruaSul]);
+  const trajeto = [-22.888, -22.884, -22.880, -22.882].map(lat => [lat, LON]);
+  assert.deepEqual(inferirSentido(trajeto, longa), { direcao: 1, destino: 'Sul', rumo: 180 });
+});
+
 test('parado ou quase parado na rua de mão dupla fica sem sentido', () => {
   const dupla = sentidos(ruaNorte, ruaSul);
   assert.equal(inferirSentido([[-22.895, LON]], dupla), null);
@@ -136,6 +143,13 @@ test('API: pontos de GPS antigos (atrasados na entrega) não entram como movimen
     ponto(4, -22.894),
   ];
   assert.equal(addDirections([veiculo(-22.894)], brutos, { now: agora, itinerarios })[0].sentido, null);
+  // Relógio adiantado além de um minuto também fica fora, como na normalização. (Proteção:
+  // a posição atual já passou pela normalização, então o caso exige um veículo fora dela.)
+  const futuro = [ponto(4, -22.894), { ...brutos[0], datetime: '2026-12-05T12:05:40Z' }];
+  const adiantado = veiculo(-22.894, '999', { datahora: Date.parse('2026-12-05T12:06:00Z') });
+  assert.equal(addDirections([adiantado], futuro, { now: agora, itinerarios })[0].sentido, null);
+  // Sem o limite, o ponto adiantado (ao sul) viraria um avanço de ~440 m para o norte.
+  assert.equal(addDirections([adiantado], futuro, { now: agora + 60000, itinerarios })[0].sentido.direcao, 0);
   // Dentro da janela de cinco minutos o mesmo deslocamento vale.
   const recentes = [{ ...brutos[0], datetime: '2026-12-05T12:00:00Z' }, ponto(4, -22.894)];
   assert.equal(addDirections([veiculo(-22.894)], recentes, { now: agora, itinerarios })[0].sentido.direcao, 0);
