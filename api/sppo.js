@@ -22,7 +22,7 @@ export default async function handler(req, res) {
     const fleet = readFleetCatalog(process.env.NOVACAP_FLEET_JSON);
     let veiculos = normalizePositions(positions, end);
     try {
-      veiculos = addDirections(veiculos, positions);
+      veiculos = addDirections(veiculos, positions, { now: end });
     } catch {
       // Sentido é estimativa auxiliar: uma falha nele não pode derrubar o GPS.
       veiculos = veiculos.map(veiculo => ({ ...veiculo, sentido: null }));

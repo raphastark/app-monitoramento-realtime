@@ -1,5 +1,6 @@
 import { inferirSentido, prepararTracado } from '../shared/direction.js';
 import { ITINERARIOS } from '../shared/itinerarios.js';
+import { POSITION_MAX_AGE_MS } from './novacap.js';
 
 const preparados = new Map();
 function sentidosDaLinha(linha, itinerarios) {
@@ -20,14 +21,19 @@ const mesmaLinha = (servico, linha) => typeof servico === 'string'
   && servico.trim().toUpperCase() === linha.trim().toUpperCase();
 
 // Acrescenta `sentido` ({ direcao, destino, rumo } ou null) às posições normalizadas,
-// usando todos os pontos da janela de cada veículo, na mesma linha da posição atual.
-export function addDirections(vehicles, rawPositions, itinerarios = ITINERARIOS) {
+// usando os pontos de GPS de cada veículo na mesma linha da posição atual. A consulta
+// à fornecedora é por hora de envio e pode trazer posições antigas entregues com atraso:
+// como em normalizePositions, só valem pontos com hora do GPS nos últimos cinco minutos
+// antes de `now` (a mesma referência da normalização).
+export function addDirections(vehicles, rawPositions, { now, itinerarios = ITINERARIOS } = {}) {
+  if (!Number.isFinite(now)) throw new TypeError('addDirections precisa de now');
+  const corte = now - POSITION_MAX_AGE_MS;
   const trajetos = new Map();
   for (const point of rawPositions) {
     if (!point || typeof point !== 'object' || typeof point.id_veiculo !== 'string') continue;
     const { latitude, longitude } = point;
     const time = typeof point.datetime === 'string' ? Date.parse(point.datetime) : NaN;
-    if (!Number.isFinite(time) || !Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
+    if (!Number.isFinite(time) || time < corte || !Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
     const id = point.id_veiculo.trim();
     const lista = trajetos.get(id) ?? [];
     trajetos.set(id, lista);

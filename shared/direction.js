@@ -50,22 +50,31 @@ export function projetar(tracado, latLon) {
   return melhor;
 }
 
-// Avanço ao longo do traçado entre pontos consecutivos. Um salto maior que o
-// deslocamento real (o traçado passa duas vezes perto do mesmo lugar) não conta.
+// Passo menor que isto ao longo do traçado é ruído de GPS, não muda de sentido.
+export const RUIDO_M = 30;
+
+// Avanço ao longo do traçado no movimento mais recente e ininterrupto.
+// Percorre o trajeto do ponto atual para trás e para no primeiro passo que
+// contradiz o sentido mais recente (retorno no ponto final), no primeiro ponto
+// longe do traçado ou num salto maior que o deslocamento real (o traçado passa
+// duas vezes perto do mesmo lugar). Assim, a viagem anterior não pesa no sentido atual.
 function avanco(tracado, trajeto) {
+  const projecoes = trajeto.map(ponto => ({ ponto, proj: projetar(tracado, ponto) }));
   let total = 0;
-  let anterior = null;
-  for (const ponto of trajeto) {
-    const proj = projetar(tracado, ponto);
-    if (proj.distancia > PERTO_M) { anterior = null; continue; }
-    if (anterior) {
-      const passo = proj.ao_longo - anterior.proj.ao_longo;
-      const [x0, y0] = tracado.xy(anterior.ponto);
-      const [x1, y1] = tracado.xy(ponto);
-      const reta = Math.hypot(x1 - x0, y1 - y0);
-      if (Math.abs(passo) <= 2 * reta + 50) total += passo;
+  let sinal = 0;
+  for (let i = projecoes.length - 1; i > 0; i--) {
+    const atual = projecoes[i];
+    const anterior = projecoes[i - 1];
+    if (atual.proj.distancia > PERTO_M || anterior.proj.distancia > PERTO_M) break;
+    const passo = atual.proj.ao_longo - anterior.proj.ao_longo;
+    const [x0, y0] = tracado.xy(anterior.ponto);
+    const [x1, y1] = tracado.xy(atual.ponto);
+    if (Math.abs(passo) > 2 * Math.hypot(x1 - x0, y1 - y0) + 50) break;
+    if (Math.abs(passo) >= RUIDO_M) {
+      if (sinal && Math.sign(passo) !== sinal) break;
+      sinal = Math.sign(passo);
     }
-    anterior = { ponto, proj };
+    total += passo;
   }
   return total;
 }

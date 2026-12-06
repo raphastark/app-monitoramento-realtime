@@ -62,6 +62,7 @@ const itinerarios = {
     { direcao: 1, destino: 'Sul', pontos: ruaSul },
   ] },
 };
+const AGORA = Date.parse('2026-12-05T12:04:30Z');
 const ponto = (minuto, lat, servico = '999') => ({
   id_veiculo: 'B1', servico, latitude: lat, longitude: LON, datetime: `2026-12-05T12:0${minuto}:00Z`,
 });
@@ -72,19 +73,19 @@ const veiculo = (lat, linha = '999', extra = {}) => ({
 
 test('API: usa os pontos da janela na mesma linha, até a posição atual', () => {
   const brutos = [ponto(1, -22.897), ponto(2, -22.896), ponto(3, -22.895), ponto(4, -22.894)];
-  assert.equal(addDirections([veiculo(-22.894)], brutos, itinerarios)[0].sentido.direcao, 0);
+  assert.equal(addDirections([veiculo(-22.894)], brutos, { now: AGORA, itinerarios })[0].sentido.direcao, 0);
   // Pontos de outra linha (antes de trocar de serviço) não entram no trajeto.
   const trocou = [ponto(1, -22.890, '888'), ponto(2, -22.891, '888'), ponto(4, -22.894)];
-  assert.equal(addDirections([veiculo(-22.894)], trocou, itinerarios)[0].sentido, null);
+  assert.equal(addDirections([veiculo(-22.894)], trocou, { now: AGORA, itinerarios })[0].sentido, null);
   // Linha com caixa/espaços diferentes ainda é a mesma.
-  assert.equal(addDirections([veiculo(-22.894, ' 999 ')], brutos.map(p => ({ ...p, servico: '999 ' })), itinerarios)[0].sentido.direcao, 0);
+  assert.equal(addDirections([veiculo(-22.894, ' 999 ')], brutos.map(p => ({ ...p, servico: '999 ' })), { now: AGORA, itinerarios })[0].sentido.direcao, 0);
 });
 
 test('API: fora de serviço, linha vazia ou sem itinerário ficam sem sentido', () => {
   const brutos = [ponto(1, -22.897), ponto(4, -22.894)];
-  assert.equal(addDirections([veiculo(-22.894, 'GARAGEM', { foraServico: true })], brutos, itinerarios)[0].sentido, null);
-  assert.equal(addDirections([veiculo(-22.894, '')], brutos, itinerarios)[0].sentido, null);
-  assert.equal(addDirections([veiculo(-22.894, '777')], brutos, itinerarios)[0].sentido, null);
+  assert.equal(addDirections([veiculo(-22.894, 'GARAGEM', { foraServico: true })], brutos, { now: AGORA, itinerarios })[0].sentido, null);
+  assert.equal(addDirections([veiculo(-22.894, '')], brutos, { now: AGORA, itinerarios })[0].sentido, null);
+  assert.equal(addDirections([veiculo(-22.894, '777')], brutos, { now: AGORA, itinerarios })[0].sentido, null);
 });
 
 test('itinerários gerados: toda linha colorida tem ida e volta', () => {
@@ -99,4 +100,43 @@ test('itinerários gerados: toda linha colorida tem ida e volta', () => {
       assert.ok(s.pontos.every(([lat, lon]) => lat > -23.1 && lat < -22.7 && lon > -43.8 && lon < -43.1), linha);
     }
   }
+});
+
+// Ponto a `s` metros do início de um traçado real.
+function pontoAoLongo(pontos, s) {
+  const { acumulado } = prepararTracado(pontos);
+  let i = 1;
+  while (i < acumulado.length - 1 && acumulado[i] < s) i++;
+  const t = Math.max(0, Math.min(1, (s - acumulado[i - 1]) / ((acumulado[i] - acumulado[i - 1]) || 1)));
+  const [a, b] = [pontos[i - 1], pontos[i]];
+  return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+}
+
+test('retorno no ponto final: vale o movimento mais recente, não a viagem anterior', () => {
+  // 650: últimos 1.500 m da ida e, depois do retorno, os primeiros 500 m da volta.
+  const [ida, volta] = ITINERARIOS['650'].sentidos;
+  const fimIda = prepararTracado(ida.pontos).acumulado.at(-1);
+  const trajeto = [
+    ...[1500, 1200, 900, 600, 300, 0].map(falta => pontoAoLongo(ida.pontos, fimIda - falta)),
+    ...[250, 500].map(s => pontoAoLongo(volta.pontos, s)),
+  ];
+  const lista = ITINERARIOS['650'].sentidos.map(({ direcao, destino, pontos }) => ({ direcao, destino, tracado: prepararTracado(pontos) }));
+  const sentido = inferirSentido(trajeto, lista);
+  assert.notEqual(sentido?.direcao, 0, 'manteve a ida depois do retorno');
+  // Seguindo na volta, o sentido passa a ser a volta.
+  const depois = [...trajeto, ...[800, 1100].map(s => pontoAoLongo(volta.pontos, s))];
+  assert.equal(inferirSentido(depois, lista)?.direcao, 1);
+});
+
+test('API: pontos de GPS antigos (atrasados na entrega) não entram como movimento', () => {
+  const agora = Date.parse('2026-12-05T12:04:00Z');
+  // Posição atual parada na rua de mão dupla e um ponto de 30 min antes, ao sul.
+  const brutos = [
+    { id_veiculo: 'B1', servico: '999', latitude: -22.898, longitude: LON, datetime: '2026-12-05T11:34:00Z' },
+    ponto(4, -22.894),
+  ];
+  assert.equal(addDirections([veiculo(-22.894)], brutos, { now: agora, itinerarios })[0].sentido, null);
+  // Dentro da janela de cinco minutos o mesmo deslocamento vale.
+  const recentes = [{ ...brutos[0], datetime: '2026-12-05T12:00:00Z' }, ponto(4, -22.894)];
+  assert.equal(addDirections([veiculo(-22.894)], recentes, { now: agora, itinerarios })[0].sentido.direcao, 0);
 });
