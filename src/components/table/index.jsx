@@ -128,7 +128,7 @@ function CartaoItinerario() {
             )}
             <p className="itinerario-fonte">
                 Itinerário regular do GTFS da SMTR, vigente desde <span className="nv-mono">{formatReferenceDate(FONTE_ITINERARIOS.feedDe)}</span>.
-                {' '}O sentido dos ônibus é estimado pelo trajeto do GPS sobre ele.
+                {' '}O sentido dos ônibus vem da Conecta, pelo gateway da SMTR, conferido com o trajeto do GPS sobre ele; se as fontes discordam, fica sem sentido.
             </p>
         </section>
     );

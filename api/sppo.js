@@ -1,6 +1,7 @@
 import { fetchNovacapPositions, normalizePositions, POSITION_MAX_AGE_MS } from '../server/novacap.js';
 import { enrichPositions, readFleetCatalog } from '../server/fleet.js';
 import { addDirections } from '../server/direction.js';
+import { lerSentidosColetor } from '../server/coletor.js';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
@@ -15,16 +16,20 @@ export default async function handler(req, res) {
   // O cliente não escolhe empresa, URL ou janela: esta rota só serve o mapa atual.
   const end = Date.now();
   try {
-    const positions = await fetchNovacapPositions({
-      token, start: end - POSITION_MAX_AGE_MS, end,
-      signal: AbortSignal.timeout(15000),
-    });
+    // O sentido do coletor é auxiliar: sem chave, lento ou fora do ar, vira um Map vazio.
+    const [positions, coletor] = await Promise.all([
+      fetchNovacapPositions({
+        token, start: end - POSITION_MAX_AGE_MS, end,
+        signal: AbortSignal.timeout(15000),
+      }),
+      lerSentidosColetor({ secret: process.env.FLEET_READ_SECRET?.trim(), signal: AbortSignal.timeout(4000) }),
+    ]);
     const fleet = readFleetCatalog(process.env.NOVACAP_FLEET_JSON);
     let veiculos = normalizePositions(positions, end);
     try {
-      veiculos = addDirections(veiculos, positions, { now: end });
+      veiculos = addDirections(veiculos, positions, { now: end, coletor });
     } catch {
-      // Sentido é estimativa auxiliar: uma falha nele não pode derrubar o GPS.
+      // Sentido é auxiliar: uma falha nele não pode derrubar o GPS.
       veiculos = veiculos.map(veiculo => ({ ...veiculo, sentido: null }));
     }
     return res.status(200).json({
