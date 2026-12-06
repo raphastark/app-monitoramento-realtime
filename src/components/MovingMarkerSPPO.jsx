@@ -4,16 +4,17 @@ import { Popup, Tooltip } from 'react-leaflet';
 import { LeafletTrackingMarker } from 'react-leaflet-tracking-marker';
 import L from 'leaflet';
 import LinePill from './LinePill';
-import { lineDescription, lineStyle, pillHtml, pillWidth } from './lines';
+import { arrowAngle, lineDescription, lineStyle, pillHtml, pillWidth } from './lines';
+import { directionText } from './itinerary';
 import { formatDateTime, formatRecency, formatReferenceDate } from './panelStatus';
 
 // Um ícone por aparência: reaproveitar evita recriar o DOM do marcador a cada consulta.
 const icons = new Map();
-function pillIcon(style) {
-  const html = pillHtml(style);
+function pillIcon(style, rumo) {
+  const html = pillHtml(style, rumo);
   let icon = icons.get(html);
   if (!icon) {
-    const width = pillWidth(style.label);
+    const width = pillWidth(style.label, arrowAngle(rumo) !== null);
     icon = L.divIcon({
       className: 'nv-pilula-icone', html,
       iconSize: [width, 16], iconAnchor: [width / 2, 8],
@@ -46,17 +47,18 @@ export default function BusMarkerSPPO({ id, data }) {
   }, [latitude, longitude]);
   const style = lineStyle(data.linha);
   const cadastro = data.cadastro;
+  const sentido = directionText(data.sentido);
   const padding = panPadding();
   return (
     <LeafletTrackingMarker
-      icon={pillIcon(style)}
+      icon={pillIcon(style, data.sentido?.rumo ?? null)}
       position={[latitude, longitude]}
       previousPosition={previousPosition}
       duration={1}
       rotationAngle={0}
       key={id}
     >
-      <Tooltip direction="top">{data.ordem} · {lineDescription(style)}</Tooltip>
+      <Tooltip direction="top">{data.ordem} · {lineDescription(style)}{sentido && ` · ${sentido}`}</Tooltip>
       <Popup maxHeight={320} autoPanPaddingTopLeft={padding.topLeft} autoPanPaddingBottomRight={padding.bottomRight}>
         <div className="veiculo">
           <div className="veiculo__topo">
@@ -66,6 +68,8 @@ export default function BusMarkerSPPO({ id, data }) {
           <dl className="veiculo__dados">
             <dt>Linha</dt>
             <Valor>{data.linha}</Valor>
+            <dt>Sentido</dt>
+            <Valor>{sentido}</Valor>
             <dt>Velocidade</dt>
             <Valor>{data.velocidade === null ? null : `${data.velocidade} km/h`}</Valor>
             <dt>GPS</dt>
