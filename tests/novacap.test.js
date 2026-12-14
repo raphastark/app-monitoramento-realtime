@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fetchNovacapPositions, normalizePositions } from '../server/novacap.js';
-import handler from '../api/sppo.js';
+import handler from './rotaLocal.js';
 
 const now = Date.parse('2026-11-24T15:50:00Z');
 const point = {
@@ -147,6 +147,7 @@ test('erros de autenticação, limite, indisponibilidade e timeout não vazam co
     const res = responseRecorder();
     await handler({ method: 'GET' }, res);
     assert.ok([502, 503].includes(res.statusCode));
+    assert.equal(mock.mock.callCount(), 1, 'sem chamadas adicionais em caso de erro');
     assert.ok(!JSON.stringify(res.body).includes('private details'));
     mock.mock.restore();
   }

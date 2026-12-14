@@ -3,7 +3,7 @@ import { isOutOfService } from '../shared/service.js';
 export const POSITION_MAX_AGE_MS = 5 * 60 * 1000;
 const ENDPOINT = 'https://apiproducao.ccomobility.com.br/api/v1/GpsRioonibus';
 
-export async function fetchNovacapPositions({ token, start, end, signal, fetchImpl = fetch }) {
+export async function fetchNovacapPositions({ token, start, end, signal, dividir = true, fetchImpl = fetch }) {
   const url = new URL(ENDPOINT);
   url.searchParams.set('dataInicial', new Date(start).toISOString());
   url.searchParams.set('dataFinal', new Date(end).toISOString());
@@ -14,7 +14,7 @@ export async function fetchNovacapPositions({ token, start, end, signal, fetchIm
   });
   // Dividir a janela em caso de limite de pontos preserva a cobertura.
   // Todas as chamadas compartilham o timeout; a fronteira será deduplicada.
-  if (response.status === 413 && end - start > 30000) {
+  if (dividir && response.status === 413 && end - start > 30000) {
     await response.body?.cancel();
     const middle = Math.floor((start + end) / 2);
     const first = await fetchNovacapPositions({ token, start, end: middle, signal, fetchImpl });

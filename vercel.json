@@ -1,4 +1,14 @@
 {
+  "regions": ["iad1"],
+  "functions": {
+    "api/atualizar.js": {
+      "maxDuration": 30,
+      "experimentalTriggers": [
+        { "type": "queue/v2beta", "topic": "posicoes-2d", "maxConcurrency": 1 }
+      ]
+    },
+    "api/sppo.js": { "maxDuration": 30 }
+  },
   "routes": [
     { "handle": "filesystem" },
     { "src": "/api/.*", "status": 404 },

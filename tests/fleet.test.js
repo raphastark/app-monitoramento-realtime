@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { enrichPositions, readFleetCatalog } from '../server/fleet.js';
-import handler from '../api/sppo.js';
+import handler from './rotaLocal.js';
 
 const entry = {
   id: 'B51000', nome_chassi: 'MODELO EXEMPLO EURO V', ano_fabricacao: '2025',
